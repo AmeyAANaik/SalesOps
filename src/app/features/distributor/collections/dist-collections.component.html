@@ -1,0 +1,16 @@
+<app-page-header title="Outstanding & Collections" [subtitle]="'Total Outstanding: ₹' + (totalOutstanding | number:'1.0-0')"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading outstanding data...</div>
+
+<div class="card" *ngIf="!loading">
+  <app-data-table
+    [columns]="[
+      { key: 'outletName',        label: 'Outlet' },
+      { key: 'outstandingAmount', label: 'Outstanding', type: 'currency' },
+      { key: 'creditLimit',       label: 'Credit Limit', type: 'currency' },
+      { key: 'agingBucket',       label: 'Ageing' }
+    ]"
+    [rows]="outstanding"
+    emptyMessage="All accounts are clear">
+  </app-data-table>
+</div>

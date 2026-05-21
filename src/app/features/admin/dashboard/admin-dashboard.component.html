@@ -1,0 +1,44 @@
+<app-page-header title="Admin Dashboard" subtitle="Company-wide performance overview"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading dashboard...</div>
+
+<ng-container *ngIf="!loading && achievement && coverage">
+  <div class="grid-kpi">
+    <app-kpi-card title="Monthly Target"    [value]="'₹' + (achievement.target / 100000 | number:'1.1-1') + 'L'"     icon="flag"           color="primary"></app-kpi-card>
+    <app-kpi-card title="Achieved"          [value]="'₹' + (achievement.achieved / 100000 | number:'1.1-1') + 'L'"   icon="trending_up"    color="success" [trend]="'up'" [trendValue]="achievement.achievementPercent + '%'"></app-kpi-card>
+    <app-kpi-card title="Outlet Coverage"   [value]="coverage.coverage + '%'"  icon="store"          color="info" subtitle="{{coverage.visited}}/{{coverage.total}} outlets"></app-kpi-card>
+    <app-kpi-card title="Productive Calls"  [value]="coverage.productive"       icon="check_circle"   color="success"></app-kpi-card>
+  </div>
+
+  <!-- Territory Performance -->
+  <div class="card territory-perf">
+    <h3 class="section-title">Territory Performance</h3>
+    <div class="territory-grid">
+      <div *ngFor="let t of achievement.byTerritory" class="territory-row">
+        <div class="territory-name">{{ t.territory }}</div>
+        <div class="territory-bar-wrapper">
+          <div class="territory-bar" [style.width]="(t.achieved / t.target * 100) + '%'"></div>
+        </div>
+        <div class="territory-pct">{{ (t.achieved / t.target * 100) | number:'1.0-0' }}%</div>
+        <div class="territory-val">₹{{ t.achieved / 1000 | number:'1.0-0' }}K / ₹{{ t.target / 1000 | number:'1.0-0' }}K</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="quick-links grid-3">
+    <a class="quick-link card" [routerLink]="['/admin/masters/sku']">
+      <span class="material-icons">inventory_2</span>
+      <div>SKU Master</div>
+    </a>
+    <a class="quick-link card" [routerLink]="['/admin/approvals']">
+      <span class="material-icons">check_circle</span>
+      <div>Pending Approvals</div>
+      <span class="quick-badge">1</span>
+    </a>
+    <a class="quick-link card" [routerLink]="['/admin/schemes']">
+      <span class="material-icons">local_offer</span>
+      <div>Active Schemes</div>
+    </a>
+  </div>
+</ng-container>

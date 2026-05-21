@@ -1,0 +1,16 @@
+<div class="kpi-card kpi-{{ color }}">
+  <div class="kpi-icon-wrapper">
+    <span class="material-icons">{{ icon }}</span>
+  </div>
+  <div class="kpi-content">
+    <div class="kpi-title">{{ title }}</div>
+    <div class="kpi-value">{{ value }}</div>
+    <div class="kpi-subtitle" *ngIf="subtitle || trend">
+      <span *ngIf="trend" class="trend trend-{{ trend }}">
+        <span class="material-icons">{{ trend === 'up' ? 'trending_up' : trend === 'down' ? 'trending_down' : 'trending_flat' }}</span>
+        {{ trendValue }}
+      </span>
+      <span *ngIf="subtitle">{{ subtitle }}</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,55 @@
+<app-page-header title="Beat Plan" subtitle="Today's outlet list">
+  <button class="btn btn-outline btn-sm" [routerLink]="['/salesman/today']">
+    <span class="material-icons">arrow_back</span> Back
+  </button>
+</app-page-header>
+
+<!-- Filters -->
+<div class="card filters-bar">
+  <input class="form-control search-input" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Search outlet or area…" />
+  <select class="form-control" [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+    <option value="">All Statuses</option>
+    <option *ngFor="let s of statusOptions.slice(1)" [value]="s">{{ s | titlecase }}</option>
+  </select>
+  <select class="form-control" [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+    <option value="">All Types</option>
+    <option *ngFor="let t of typeOptions.slice(1)" [value]="t">{{ t | titlecase }}</option>
+  </select>
+</div>
+
+<div *ngIf="loading" class="page-loading"><div class="spinner" style="width:24px;height:24px;border:3px solid #e0e0e0;border-top-color:var(--primary);border-radius:50%;animation:spin 0.7s linear infinite"></div> Loading outlets…</div>
+
+<!-- Beat sections -->
+<ng-container *ngIf="!loading">
+  <div *ngFor="let beat of beats" class="beat-section">
+    <h3 class="beat-title">
+      <span class="material-icons">route</span>
+      {{ beat.name }}
+      <span class="outlet-count">{{ beat.outletIds.length }} outlets</span>
+    </h3>
+    <div class="outlet-grid">
+      <div
+        *ngFor="let outlet of filtered | outletsByBeat:beat.id"
+        class="outlet-card"
+        (click)="visitOutlet(outlet)">
+        <div class="outlet-header">
+          <div class="outlet-name">{{ outlet.name }}</div>
+          <app-status-chip [status]="outlet.visitStatus"></app-status-chip>
+        </div>
+        <div class="outlet-meta">
+          <span class="meta-item"><span class="material-icons">person</span>{{ outlet.ownerName }}</span>
+          <span class="meta-item"><span class="material-icons">location_on</span>{{ outlet.area }}</span>
+        </div>
+        <div class="outlet-footer">
+          <span class="outlet-type">{{ outlet.type | titlecase }}</span>
+          <span class="outstanding" *ngIf="outlet.outstandingAmount > 0">
+            <span class="material-icons" style="font-size:14px;color:var(--warning)">warning</span>
+            ₹{{ outlet.outstandingAmount | number:'1.0-0' }} due
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-empty-state *ngIf="filtered.length === 0" message="No outlets match your filters" icon="store_mall_directory"></app-empty-state>
+</ng-container>

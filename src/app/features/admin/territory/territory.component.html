@@ -1,0 +1,30 @@
+<app-page-header title="Territory / Beat Config" subtitle="Assign beats and outlets to salesmen">
+  <button class="btn btn-primary" (click)="showForm = !showForm"><span class="material-icons">add</span> New Beat</button>
+</app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading territory data...</div>
+
+<div class="beats-grid" *ngIf="!loading">
+  <div *ngFor="let beat of beats" class="beat-card card">
+    <div class="beat-header">
+      <div>
+        <div class="beat-name">{{ beat.name }}</div>
+        <div class="beat-area">{{ beat.area }}</div>
+      </div>
+      <div class="beat-salesman">
+        <span class="material-icons">person</span>
+        {{ getSalesmanName(beat.salesmanId) }}
+      </div>
+    </div>
+    <div class="outlets-list">
+      <div *ngFor="let outlet of getOutletsForBeat(beat)" class="outlet-chip">
+        <span class="material-icons">store</span>
+        {{ outlet.name }}
+      </div>
+    </div>
+    <div class="beat-footer">
+      <span>{{ beat.outletIds.length }} outlets</span>
+      <button class="btn btn-outline btn-sm">Edit</button>
+    </div>
+  </div>
+</div>

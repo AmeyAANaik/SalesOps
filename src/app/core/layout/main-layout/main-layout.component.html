@@ -1,0 +1,9 @@
+<div class="layout-wrapper" [class.sidebar-collapsed]="!sidebarOpen">
+  <app-sidebar [open]="sidebarOpen"></app-sidebar>
+  <div class="layout-main">
+    <app-topbar (toggleSidebar)="toggleSidebar()"></app-topbar>
+    <main class="layout-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

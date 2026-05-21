@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn" (click)="toggleSidebar.emit()" aria-label="Toggle sidebar">
+      <span class="material-icons">menu</span>
+    </button>
+    <span class="page-title"></span>
+  </div>
+
+  <div class="topbar-right">
+    <!-- Dev Role Switcher -->
+    <div class="role-switcher-wrapper">
+      <button class="icon-btn role-btn" (click)="showRoleSwitcher = !showRoleSwitcher" title="Switch Role (Dev)">
+        <span class="material-icons">swap_horiz</span>
+        <span class="role-label">{{ auth.currentUser?.role }}</span>
+      </button>
+      <div class="dropdown" *ngIf="showRoleSwitcher">
+        <div class="dropdown-header">Switch Role (Dev Only)</div>
+        <button *ngFor="let u of mockUsers" (click)="switchRole(u.id)" class="dropdown-item">
+          <span class="material-icons">person</span>
+          <span>{{ u.name }} <em>({{ u.role }})</em></span>
+        </button>
+      </div>
+    </div>
+
+    <button class="icon-btn" title="Notifications">
+      <span class="material-icons">notifications_none</span>
+      <span class="badge">3</span>
+    </button>
+
+    <button class="icon-btn" (click)="logout()" title="Logout">
+      <span class="material-icons">logout</span>
+    </button>
+  </div>
+</header>

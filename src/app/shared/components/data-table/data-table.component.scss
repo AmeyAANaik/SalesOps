@@ -1,0 +1,36 @@
+.table-wrapper { overflow-x: auto; }
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  thead tr { border-bottom: 2px solid var(--border-color); }
+  th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+
+  .data-row {
+    cursor: pointer;
+    transition: background 0.15s;
+    &:hover { background: var(--hover-bg); }
+    &:last-child td { border-bottom: none; }
+  }
+}
+
+.table-loading {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 48px; color: var(--text-muted);
+}
+
+.spinner {
+  width: 24px; height: 24px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-row { padding: 0 !important; }
+.actions-cell { display: flex; gap: 6px; align-items: center; }

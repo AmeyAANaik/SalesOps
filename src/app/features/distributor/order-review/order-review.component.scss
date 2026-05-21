@@ -1,0 +1,10 @@
+.detail-list { margin-bottom: 16px; }
+.detail-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border-color); &:last-child { border: none; } font-size: 13px; }
+.items-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; th, td { padding: 8px 10px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border-color); } th { font-size: 11px; text-transform: uppercase; color: var(--text-muted); } }
+.sku-code { color: var(--text-muted); font-size: 11px; }
+.order-totals { border-top: 2px solid var(--border-color); padding-top: 10px; }
+.total-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; color: var(--text-secondary); &.grand { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-top: 6px; } }
+.actions-card { position: sticky; top: 80px; }
+.btn-full { width: 100%; justify-content: center; }
+.mt-8 { margin-top: 8px; }
+.reject-form { margin-top: 12px; }

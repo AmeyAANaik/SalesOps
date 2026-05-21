@@ -1,0 +1,28 @@
+<aside class="sidebar" [class.collapsed]="!open">
+  <div class="sidebar-brand">
+    <span class="brand-icon material-icons">store</span>
+    <span class="brand-name" *ngIf="open">SalesOps</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a
+      *ngFor="let item of filteredNav"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+      class="nav-item"
+      [title]="item.label">
+      <span class="material-icons nav-icon">{{ item.icon }}</span>
+      <span class="nav-label" *ngIf="open">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer" *ngIf="open">
+    <div class="user-info">
+      <div class="user-avatar">{{ auth.currentUser?.name?.[0] | uppercase }}</div>
+      <div class="user-details">
+        <div class="user-name">{{ auth.currentUser?.name }}</div>
+        <div class="user-role role-badge role-{{ auth.currentUser?.role }}">{{ auth.currentUser?.role }}</div>
+      </div>
+    </div>
+  </div>
+</aside>

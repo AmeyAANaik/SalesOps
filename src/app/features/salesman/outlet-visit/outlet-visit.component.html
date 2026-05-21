@@ -1,0 +1,148 @@
+<ng-container *ngIf="!loading && outlet">
+  <app-page-header [title]="outlet.name" [subtitle]="outlet.area + ' • ' + (outlet.type | titlecase)">
+    <button class="btn btn-outline btn-sm" [routerLink]="['/salesman/beat-plan']">
+      <span class="material-icons">arrow_back</span> Back
+    </button>
+  </app-page-header>
+
+  <!-- Outlet Info Card -->
+  <div class="card outlet-info-card">
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="material-icons">person</span>
+        <div><div class="info-label">Owner</div><div class="info-value">{{ outlet.ownerName }}</div></div>
+      </div>
+      <div class="info-item">
+        <span class="material-icons">phone</span>
+        <div><div class="info-label">Phone</div><div class="info-value">{{ outlet.phone }}</div></div>
+      </div>
+      <div class="info-item">
+        <span class="material-icons">account_balance_wallet</span>
+        <div><div class="info-label">Credit Limit</div><div class="info-value">₹{{ outlet.creditLimit | number:'1.0-0' }}</div></div>
+      </div>
+      <div class="info-item">
+        <span class="material-icons" [style.color]="outlet.outstandingAmount > 0 ? 'var(--warning)' : 'var(--success)'">
+          {{ outlet.outstandingAmount > 0 ? 'warning' : 'check_circle' }}
+        </span>
+        <div>
+          <div class="info-label">Outstanding</div>
+          <div class="info-value" [style.color]="outlet.outstandingAmount > 0 ? 'var(--warning)' : 'var(--success)'">
+            ₹{{ outlet.outstandingAmount | number:'1.0-0' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-in Banner -->
+    <div class="checkin-bar" *ngIf="!checkedIn">
+      <div class="checkin-info">
+        <span class="material-icons">location_on</span>
+        <span>Check in to start visit</span>
+      </div>
+      <button class="btn btn-primary btn-sm" (click)="checkIn()">
+        <span class="material-icons">login</span> Check In
+      </button>
+    </div>
+    <div class="alert alert-success mt-8" *ngIf="checkedIn">
+      <span class="material-icons">check_circle</span> Checked in at {{ checkInTime }} (19.1136° N, 72.8697° E)
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-bar">
+    <button class="tab-btn" [class.active]="activeTab==='outstanding'" (click)="activeTab='outstanding'">Outstanding</button>
+    <button class="tab-btn" [class.active]="activeTab==='last_orders'" (click)="activeTab='last_orders'">Last Orders</button>
+    <button class="tab-btn" [class.active]="activeTab==='shelf'" (click)="activeTab='shelf'">Shelf / Market</button>
+  </div>
+
+  <!-- Outstanding Tab -->
+  <div class="card tab-content" *ngIf="activeTab==='outstanding'">
+    <ng-container *ngIf="outlet.outstandingAmount > 0; else noOutstanding">
+      <div class="outstanding-row">
+        <div>
+          <div class="os-label">Total Outstanding</div>
+          <div class="os-amount">₹{{ outlet.outstandingAmount | number:'1.2-2' }}</div>
+        </div>
+        <div class="aging-bucket bucket-0-30">0–30 days</div>
+      </div>
+      <div class="alert alert-warning">
+        <span class="material-icons">info</span>
+        Collect payment before placing new orders to avoid credit block.
+      </div>
+    </ng-container>
+    <ng-template #noOutstanding>
+      <app-empty-state icon="check_circle" message="No outstanding dues. Account is clear!"></app-empty-state>
+    </ng-template>
+  </div>
+
+  <!-- Last Orders Tab -->
+  <div class="card tab-content" *ngIf="activeTab==='last_orders'">
+    <ng-container *ngIf="recentOrders.length; else noOrders">
+      <div *ngFor="let order of recentOrders" class="order-row">
+        <div class="order-meta">
+          <strong>{{ order.orderNumber }}</strong>
+          <app-status-chip [status]="order.status"></app-status-chip>
+        </div>
+        <div class="order-items">
+          <span *ngFor="let item of order.items; let last=last">{{ item.skuName }} ×{{ item.qty }}<span *ngIf="!last">, </span></span>
+        </div>
+        <div class="order-total">₹{{ order.grandTotal | number:'1.2-2' }} · {{ order.orderDate | date:'dd MMM' }}</div>
+      </div>
+    </ng-container>
+    <ng-template #noOrders>
+      <app-empty-state icon="shopping_cart" message="No recent orders for this outlet"></app-empty-state>
+    </ng-template>
+  </div>
+
+  <!-- Shelf / Market Tab -->
+  <div class="card tab-content" *ngIf="activeTab==='shelf'">
+    <div class="form-group">
+      <label class="form-label">Competitor Brand Observed</label>
+      <input class="form-control" placeholder="e.g. P&G Ariel, Tide…" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Shelf Facing (Our Brands)</label>
+      <select class="form-control">
+        <option>Good - Prominently displayed</option>
+        <option>Average - Mixed with competitors</option>
+        <option>Poor - Hidden or out of stock</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Photo <span style="color:var(--text-muted)">(placeholder)</span></label>
+      <div class="photo-placeholder">
+        <span class="material-icons">camera_alt</span>
+        <span>Tap to capture shelf photo</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Remarks</label>
+      <textarea class="form-control" rows="2"></textarea>
+    </div>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="action-bar" *ngIf="checkedIn && !showNoOrderForm">
+    <button class="btn btn-primary btn-lg" (click)="bookOrder()">
+      <span class="material-icons">add_shopping_cart</span> Book Order
+    </button>
+    <button class="btn btn-outline" (click)="showNoOrderForm = true">No Order</button>
+  </div>
+
+  <!-- No Order Reason Form -->
+  <div class="card no-order-form" *ngIf="showNoOrderForm">
+    <h3 class="section-title">Reason for No Order</h3>
+    <div class="reason-grid">
+      <label *ngFor="let r of noOrderReasons" class="reason-option" [class.selected]="noOrderReason === r.value">
+        <input type="radio" name="reason" [value]="r.value" [(ngModel)]="noOrderReason" />
+        {{ r.label }}
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" (click)="showNoOrderForm = false">Cancel</button>
+      <button class="btn btn-warning" (click)="submitNoOrder()" [disabled]="!noOrderReason">Submit & Next</button>
+    </div>
+  </div>
+</ng-container>
+
+<div *ngIf="loading" class="page-loading">Loading outlet...</div>

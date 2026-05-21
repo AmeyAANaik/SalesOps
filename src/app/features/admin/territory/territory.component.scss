@@ -1,0 +1,8 @@
+.beats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.beat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.beat-name { font-weight: 700; font-size: 15px; }
+.beat-area { font-size: 12px; color: var(--text-muted); }
+.beat-salesman { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-secondary); .material-icons { font-size: 14px; } }
+.outlets-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.outlet-chip { display: flex; align-items: center; gap: 4px; padding: 3px 10px; background: var(--primary-light); color: var(--primary); border-radius: 20px; font-size: 11px; .material-icons { font-size: 12px; } }
+.beat-footer { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); }

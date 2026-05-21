@@ -1,0 +1,34 @@
+<app-page-header title="End Day" subtitle="Review and submit your day summary"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading summary...</div>
+
+<div *ngIf="submitted" class="success-state">
+  <span class="material-icons success-icon">check_circle</span>
+  <h2>Day Submitted!</h2>
+  <p>Your End-of-Day report has been sent to the distributor.</p>
+  <button class="btn btn-primary" [routerLink]="['/salesman/today']">Back to Home</button>
+</div>
+
+<ng-container *ngIf="!loading && !submitted && dayPlan">
+  <div class="grid-kpi">
+    <app-kpi-card title="Planned"     [value]="dayPlan.plannedOutletCount" icon="store"           color="primary"></app-kpi-card>
+    <app-kpi-card title="Visited"     [value]="dayPlan.visitedCount"       icon="check_circle"    color="info"></app-kpi-card>
+    <app-kpi-card title="Productive"  [value]="dayPlan.productiveCount"    icon="shopping_cart"   color="success"></app-kpi-card>
+    <app-kpi-card title="Non-Productive" [value]="dayPlan.nonProductiveCount" icon="cancel"       color="warning"></app-kpi-card>
+    <app-kpi-card title="Total Sales" [value]="'₹' + (dayPlan.totalSales | number:'1.0-0')"     icon="currency_rupee" color="success"></app-kpi-card>
+    <app-kpi-card title="Collections" [value]="'₹' + (dayPlan.totalCollections | number:'1.0-0')" icon="payments"   color="info"></app-kpi-card>
+  </div>
+
+  <div class="card eod-exceptions">
+    <h3 class="section-title">Exceptions / Notes</h3>
+    <textarea class="form-control" rows="3" placeholder="Note any exceptions, issues, or feedback for today..."></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-outline" [routerLink]="['/salesman/today']">Cancel</button>
+    <button class="btn btn-primary" (click)="submitEod()" [disabled]="submitting">
+      <span class="material-icons">send</span>
+      {{ submitting ? 'Submitting…' : 'Submit EOD Report' }}
+    </button>
+  </div>
+</ng-container>

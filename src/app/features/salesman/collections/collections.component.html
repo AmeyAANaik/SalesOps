@@ -1,0 +1,94 @@
+<app-page-header title="Collections" subtitle="Record payments from outlets">
+  <button class="btn btn-primary" (click)="showForm = !showForm">
+    <span class="material-icons">add</span> Add Collection
+  </button>
+</app-page-header>
+
+<div class="alert alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+
+<!-- Collection Form -->
+<div class="card collection-form" *ngIf="showForm">
+  <h3 class="section-title">New Collection</h3>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Outlet *</label>
+        <select class="form-control" formControlName="outletId">
+          <option value="">Select outlet…</option>
+          <option *ngFor="let o of outlets" [value]="o.id">{{ o.name }} (₹{{ o.outstandingAmount | number:'1.0-0' }} due)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount (₹) *</label>
+        <input class="form-control" type="number" formControlName="amount" placeholder="0.00" min="1" />
+      </div>
+    </div>
+
+    <!-- Payment Mode -->
+    <div class="form-group">
+      <label class="form-label">Payment Mode *</label>
+      <div class="mode-chips">
+        <label *ngFor="let m of paymentModes" class="mode-chip" [class.selected]="selectedMode === m.value">
+          <input type="radio" [value]="m.value" formControlName="paymentMode" />
+          {{ m.label }}
+        </label>
+      </div>
+    </div>
+
+    <div class="grid-2" *ngIf="selectedMode !== 'cash'">
+      <div class="form-group">
+        <label class="form-label">Reference / UTR No.</label>
+        <input class="form-control" formControlName="referenceNumber" placeholder="Txn reference" />
+      </div>
+      <div class="form-group" *ngIf="selectedMode === 'cheque'">
+        <label class="form-label">Cheque Date</label>
+        <input class="form-control" type="date" formControlName="chequeDate" />
+      </div>
+      <div class="form-group" *ngIf="selectedMode === 'cheque'">
+        <label class="form-label">Bank Name</label>
+        <input class="form-control" formControlName="bankName" placeholder="e.g. SBI" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Remarks</label>
+      <textarea class="form-control" formControlName="remarks" rows="2" placeholder="Any notes…"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="showForm = false">Cancel</button>
+      <button type="submit" class="btn btn-success" [disabled]="form.invalid || saving">
+        <span class="material-icons">check</span>
+        {{ saving ? 'Saving…' : 'Record Collection' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Outstanding Summary -->
+<div class="card outstanding-summary" *ngIf="!loading">
+  <h3 class="section-title">Outstanding Outlets</h3>
+  <div *ngFor="let o of outlets" class="os-row">
+    <div class="os-info">
+      <div class="os-name">{{ o.name }}</div>
+      <div class="os-area">{{ o.area }}</div>
+    </div>
+    <div class="os-amount">₹{{ o.outstandingAmount | number:'1.0-0' }}</div>
+  </div>
+  <app-empty-state *ngIf="outlets.length === 0" icon="check_circle" message="All accounts are clear!"></app-empty-state>
+</div>
+
+<!-- Collection History -->
+<div class="card" *ngIf="collections.length > 0">
+  <h3 class="section-title">Today's Collections</h3>
+  <div *ngFor="let c of collections" class="col-row">
+    <div class="col-icon">
+      <span class="material-icons">{{ c.paymentMode === 'cash' ? 'payments' : c.paymentMode === 'upi' ? 'qr_code' : 'receipt' }}</span>
+    </div>
+    <div class="col-info">
+      <div class="col-outlet">{{ c.outletName }}</div>
+      <div class="col-meta">{{ c.paymentMode | uppercase }} · {{ c.collectionDate | date:'dd MMM' }}</div>
+    </div>
+    <div class="col-amount">₹{{ c.amount | number:'1.0-0' }}</div>
+  </div>
+</div>

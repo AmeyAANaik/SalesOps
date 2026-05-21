@@ -1,0 +1,10 @@
+.success-page {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 70vh; gap: 12px; text-align: center; padding: 24px;
+}
+.success-icon .material-icons { font-size: 72px; color: var(--success); }
+h2 { font-size: 28px; font-weight: 700; }
+.order-num { font-size: 18px; color: var(--primary); font-weight: 600; }
+.order-total { font-size: 32px; font-weight: 700; }
+.success-meta { display: flex; gap: 12px; align-items: center; color: var(--text-secondary); font-size: 14px; flex-wrap: wrap; justify-content: center; }
+.success-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }

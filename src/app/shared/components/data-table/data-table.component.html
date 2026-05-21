@@ -1,0 +1,34 @@
+<div class="table-wrapper">
+  <div *ngIf="loading" class="table-loading">
+    <div class="spinner"></div>
+    <span>Loading...</span>
+  </div>
+
+  <table *ngIf="!loading" class="data-table">
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns">{{ col.label }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngIf="rows.length === 0">
+        <td [colSpan]="columns.length" class="empty-row">
+          <app-empty-state [message]="emptyMessage" icon="search_off"></app-empty-state>
+        </td>
+      </tr>
+      <tr *ngFor="let row of rows" (click)="rowClick.emit(row)" class="data-row">
+        <td *ngFor="let col of columns">
+          <ng-container [ngSwitch]="col.type">
+            <app-status-chip *ngSwitchCase="'status'" [status]="getValue(row, col.key)"></app-status-chip>
+            <span *ngSwitchCase="'currency'">₹{{ getValue(row, col.key) | number:'1.2-2' }}</span>
+            <span *ngSwitchCase="'date'">{{ getValue(row, col.key) | date:'dd MMM yy' }}</span>
+            <div *ngSwitchCase="'actions'" class="actions-cell" (click)="$event.stopPropagation()">
+              <ng-content select="[actions]"></ng-content>
+            </div>
+            <span *ngSwitchDefault>{{ getValue(row, col.key) }}</span>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

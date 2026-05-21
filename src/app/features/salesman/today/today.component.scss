@@ -1,0 +1,21 @@
+.quick-actions {
+  margin-bottom: 24px;
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+}
+
+.action-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 20px 12px; border: 1.5px solid var(--border-color);
+  border-radius: 12px; background: var(--card-bg); cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--text-secondary);
+  transition: all 0.2s;
+
+  .material-icons { font-size: 28px; color: var(--primary); }
+  &:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); transform: translateY(-2px); }
+}
+
+.mt-16 { margin-top: 16px; }

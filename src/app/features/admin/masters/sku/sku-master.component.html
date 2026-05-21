@@ -1,0 +1,95 @@
+<app-page-header title="SKU Master" [subtitle]="skus.length + ' SKUs'">
+  <button class="btn btn-primary" (click)="openAdd()">
+    <span class="material-icons">add</span> Add SKU
+  </button>
+</app-page-header>
+
+<!-- Add/Edit Form -->
+<div class="card sku-form" *ngIf="showForm">
+  <h3 class="section-title">{{ editingSku ? 'Edit SKU' : 'New SKU' }}</h3>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label">Code *</label>
+        <input class="form-control" formControlName="code" placeholder="HUL001" />
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label class="form-label">Name *</label>
+        <input class="form-control" formControlName="name" placeholder="Surf Excel 1kg" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label">Brand *</label>
+        <input class="form-control" formControlName="brand" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-control" formControlName="category">
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">UOM *</label>
+        <select class="form-control" formControlName="uom">
+          <option *ngFor="let u of uomOptions" [value]="u">{{ u }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label">MRP (₹) *</label>
+        <input class="form-control" type="number" formControlName="mrp" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">PTR (₹) *</label>
+        <input class="form-control" type="number" formControlName="ptr" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">PTS (₹) *</label>
+        <input class="form-control" type="number" formControlName="pts" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label">GST % *</label>
+        <select class="form-control" formControlName="gstPercent">
+          <option [value]="0">0%</option>
+          <option [value]="5">5%</option>
+          <option [value]="12">12%</option>
+          <option [value]="18">18%</option>
+          <option [value]="28">28%</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Opening Stock</label>
+        <input class="form-control" type="number" formControlName="stock" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="showForm = false">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">
+        {{ saving ? 'Saving…' : (editingSku ? 'Update SKU' : 'Add SKU') }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- SKU List -->
+<div class="card" *ngIf="!loading">
+  <app-data-table
+    [columns]="[
+      { key: 'code',     label: 'Code' },
+      { key: 'name',     label: 'Name' },
+      { key: 'brand',    label: 'Brand' },
+      { key: 'category', label: 'Category' },
+      { key: 'uom',      label: 'UOM' },
+      { key: 'mrp',      label: 'MRP', type: 'currency' },
+      { key: 'ptr',      label: 'PTR', type: 'currency' },
+      { key: 'stock',    label: 'Stock' }
+    ]"
+    [rows]="skus"
+    emptyMessage="No SKUs found"
+    (rowClick)="openEdit($event)">
+  </app-data-table>
+</div>

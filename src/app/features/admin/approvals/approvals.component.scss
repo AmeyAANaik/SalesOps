@@ -1,0 +1,5 @@
+.approval-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border-color); gap: 12px; &:last-child { border: none; } }
+.approval-name { font-weight: 600; font-size: 14px; }
+.approval-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.approval-type { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.approval-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }

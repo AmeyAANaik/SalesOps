@@ -1,0 +1,28 @@
+<app-page-header title="Approvals" [subtitle]="pendingOutlets.length + ' items pending'"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading approvals...</div>
+
+<div class="card" *ngIf="!loading">
+  <h3 class="section-title">New Outlet Approvals</h3>
+
+  <div *ngIf="pendingOutlets.length === 0">
+    <app-empty-state icon="check_circle" message="All approvals are up to date!"></app-empty-state>
+  </div>
+
+  <div *ngFor="let outlet of pendingOutlets" class="approval-row">
+    <div class="approval-info">
+      <div class="approval-name">{{ outlet.name }}</div>
+      <div class="approval-meta">{{ outlet.ownerName }} · {{ outlet.phone }} · {{ outlet.area }}</div>
+      <div class="approval-type">{{ outlet.type | titlecase }} · Credit Limit: ₹{{ outlet.creditLimit | number:'1.0-0' }}</div>
+    </div>
+    <div class="approval-actions">
+      <app-status-chip status="pending"></app-status-chip>
+      <button class="btn btn-success btn-sm" (click)="approve(outlet)" [disabled]="processing[outlet.id]">
+        <span class="material-icons">check</span> Approve
+      </button>
+      <button class="btn btn-danger btn-sm">
+        <span class="material-icons">close</span> Reject
+      </button>
+    </div>
+  </div>
+</div>

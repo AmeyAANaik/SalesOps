@@ -1,0 +1,82 @@
+<app-page-header title="Today's Overview" [subtitle]="today">
+  <button class="btn btn-outline btn-sm" (click)="endDay()" *ngIf="dayPlan?.status === 'in_progress'">
+    <span class="material-icons">check</span> End Day
+  </button>
+  <button class="btn btn-primary" (click)="startDay()" *ngIf="dayPlan?.status === 'not_started'">
+    <span class="material-icons">play_arrow</span> Start Day
+  </button>
+</app-page-header>
+
+<div *ngIf="loading" class="page-loading">
+  <div class="spinner" style="width:24px;height:24px;border:3px solid #e0e0e0;border-top-color:var(--primary);border-radius:50%;animation:spin 0.7s linear infinite"></div>
+  Loading...
+</div>
+
+<ng-container *ngIf="!loading && dayPlan">
+  <!-- KPI Strip -->
+  <div class="grid-kpi">
+    <app-kpi-card
+      title="Planned Outlets"
+      [value]="dayPlan.plannedOutletCount"
+      icon="store"
+      color="primary">
+    </app-kpi-card>
+    <app-kpi-card
+      title="Visited"
+      [value]="dayPlan.visitedCount"
+      icon="check_circle"
+      color="info">
+    </app-kpi-card>
+    <app-kpi-card
+      title="Productive Calls"
+      [value]="dayPlan.productiveCount"
+      icon="shopping_cart"
+      color="success">
+    </app-kpi-card>
+    <app-kpi-card
+      title="Today's Sales"
+      [value]="'₹' + (dayPlan.totalSales | number:'1.0-0')"
+      icon="currency_rupee"
+      color="warning">
+    </app-kpi-card>
+    <app-kpi-card
+      title="Collections"
+      [value]="'₹' + (dayPlan.totalCollections | number:'1.0-0')"
+      icon="payments"
+      color="success">
+    </app-kpi-card>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card quick-actions">
+    <h3 class="section-title">Quick Actions</h3>
+    <div class="action-grid">
+      <button class="action-tile" [routerLink]="['/salesman/beat-plan']">
+        <span class="material-icons">route</span>
+        <span>Beat Plan</span>
+      </button>
+      <button class="action-tile" [routerLink]="['/salesman/collections']">
+        <span class="material-icons">payments</span>
+        <span>Collections</span>
+      </button>
+      <button class="action-tile" (click)="endDay()" *ngIf="dayPlan.status !== 'not_started'">
+        <span class="material-icons">flag</span>
+        <span>End Day</span>
+      </button>
+      <button class="action-tile" (click)="startDay()" *ngIf="dayPlan.status === 'not_started'">
+        <span class="material-icons">play_circle</span>
+        <span>Start Day</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Day Status Banner -->
+  <div class="alert alert-{{ dayPlan.status === 'not_started' ? 'warning' : dayPlan.status === 'submitted' ? 'success' : 'info' }} mt-16">
+    <span class="material-icons" style="vertical-align:middle;margin-right:6px">
+      {{ dayPlan.status === 'not_started' ? 'info' : dayPlan.status === 'submitted' ? 'check_circle' : 'pending' }}
+    </span>
+    Day status: <strong>{{ dayPlan.status | titlecase }}</strong>
+    <span *ngIf="dayPlan.status === 'not_started'"> — Tap "Start Day" to begin your route.</span>
+    <span *ngIf="dayPlan.status === 'submitted'"> — Great work! Day summary submitted.</span>
+  </div>
+</ng-container>

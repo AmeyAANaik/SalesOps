@@ -1,0 +1,58 @@
+<app-page-header title="Reports" subtitle="Sales performance and analytics"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading reports...</div>
+
+<ng-container *ngIf="!loading">
+  <!-- Report Tabs -->
+  <div class="tabs-bar">
+    <button class="tab-btn" [class.active]="activeReport==='target'" (click)="activeReport='target'">Target vs Achievement</button>
+    <button class="tab-btn" [class.active]="activeReport==='coverage'" (click)="activeReport='coverage'">Outlet Coverage</button>
+    <button class="tab-btn" [class.active]="activeReport==='sku'" (click)="activeReport='sku'">SKU Performance</button>
+  </div>
+
+  <!-- Target vs Achievement -->
+  <div *ngIf="activeReport === 'target'" class="report-section">
+    <div class="grid-kpi">
+      <app-kpi-card title="Monthly Target" [value]="'₹' + (achievement.target / 100000 | number:'1.1-1') + 'L'" icon="flag" color="primary"></app-kpi-card>
+      <app-kpi-card title="Achieved" [value]="'₹' + (achievement.achieved / 100000 | number:'1.1-1') + 'L'" icon="trending_up" color="success"></app-kpi-card>
+      <app-kpi-card title="Achievement %" [value]="achievement.achievementPercent + '%'" icon="percent" color="info"></app-kpi-card>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Territory-wise Breakdown</h3>
+      <div *ngFor="let t of achievement.byTerritory" class="territory-row">
+        <div class="territory-name">{{ t.territory }}</div>
+        <div class="territory-bar-wrapper">
+          <div class="territory-bar" [style.width]="(t.achieved / t.target * 100) + '%'"></div>
+        </div>
+        <div class="territory-pct">{{ (t.achieved / t.target * 100) | number:'1.0-0' }}%</div>
+        <div class="territory-val">₹{{ t.achieved / 1000 | number:'1.0-0' }}K</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coverage -->
+  <div *ngIf="activeReport === 'coverage'" class="report-section">
+    <div class="grid-kpi">
+      <app-kpi-card title="Total Outlets"   [value]="coverage.total"     icon="store"         color="primary"></app-kpi-card>
+      <app-kpi-card title="Visited"         [value]="coverage.visited"   icon="check_circle"  color="info"></app-kpi-card>
+      <app-kpi-card title="Productive"      [value]="coverage.productive" icon="shopping_cart" color="success"></app-kpi-card>
+      <app-kpi-card title="Coverage %"      [value]="coverage.coverage + '%'" icon="percent"  color="warning"></app-kpi-card>
+    </div>
+  </div>
+
+  <!-- SKU Performance -->
+  <div *ngIf="activeReport === 'sku'" class="report-section">
+    <div class="card">
+      <app-data-table
+        [columns]="[
+          { key: 'name',       label: 'SKU' },
+          { key: 'salesQty',   label: 'Qty Sold' },
+          { key: 'salesValue', label: 'Value', type: 'currency' }
+        ]"
+        [rows]="skuPerformance"
+        emptyMessage="No data">
+      </app-data-table>
+    </div>
+  </div>
+</ng-container>

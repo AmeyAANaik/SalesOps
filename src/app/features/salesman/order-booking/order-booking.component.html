@@ -1,0 +1,90 @@
+<app-page-header [title]="'Order — ' + (outlet?.name || '')" [subtitle]="outlet?.area || ''">
+  <button class="btn btn-outline btn-sm" (click)="goBack()">
+    <span class="material-icons">arrow_back</span> Back
+  </button>
+</app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading SKU catalogue...</div>
+
+<div class="order-layout" *ngIf="!loading">
+  <!-- LEFT: SKU Catalogue -->
+  <div class="catalogue-panel">
+    <div class="catalogue-search">
+      <input class="form-control" [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()" placeholder="Search SKU name or code…" />
+    </div>
+
+    <!-- Category Chips -->
+    <div class="category-chips">
+      <button class="cat-chip" [class.active]="activeCategory === ''" (click)="activeCategory=''; applyFilter()">All</button>
+      <button *ngFor="let cat of categories" class="cat-chip" [class.active]="activeCategory === cat" (click)="activeCategory=cat; applyFilter()">
+        {{ cat }}
+      </button>
+    </div>
+
+    <!-- SKU Cards -->
+    <div class="sku-list">
+      <div *ngFor="let sku of filteredSkus" class="sku-card" [class.in-cart]="getCartItem(sku.id)">
+        <div class="sku-info">
+          <div class="sku-name">{{ sku.name }}</div>
+          <div class="sku-meta">{{ sku.code }} · {{ sku.uom }}</div>
+          <div class="sku-prices">
+            <span class="price-ptr">PTR ₹{{ sku.ptr }}</span>
+            <span class="price-mrp">MRP ₹{{ sku.mrp }}</span>
+          </div>
+          <div class="scheme-badge" *ngIf="getSchemeForSku(sku.id)">
+            <span class="material-icons">local_offer</span>
+            {{ getSchemeForSku(sku.id)?.name }}
+          </div>
+        </div>
+        <div class="sku-qty-control">
+          <ng-container *ngIf="getCartItem(sku.id); else addBtn">
+            <button class="qty-btn" (click)="removeFromCart(sku.id)">
+              <span class="material-icons">remove</span>
+            </button>
+            <span class="qty-value">{{ getCartItem(sku.id)?.qty }}</span>
+            <button class="qty-btn qty-btn-add" (click)="addToCart(sku)">
+              <span class="material-icons">add</span>
+            </button>
+          </ng-container>
+          <ng-template #addBtn>
+            <button class="btn btn-outline btn-sm" (click)="addToCart(sku)">
+              <span class="material-icons">add</span> Add
+            </button>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <app-empty-state *ngIf="filteredSkus.length === 0" icon="search_off" message="No SKUs match your search"></app-empty-state>
+  </div>
+
+  <!-- RIGHT: Cart Summary -->
+  <div class="cart-panel card">
+    <h3 class="section-title">Cart <span class="cart-count" *ngIf="cart.length">({{ cart.length }} items)</span></h3>
+
+    <app-empty-state *ngIf="cart.length === 0" icon="shopping_cart" message="Add items from the catalogue"></app-empty-state>
+
+    <ng-container *ngIf="cart.length > 0">
+      <div class="cart-items">
+        <div *ngFor="let item of cart" class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">{{ item.skuName }}</div>
+            <div class="cart-item-meta">{{ item.qty }} × ₹{{ item.price }}</div>
+          </div>
+          <div class="cart-item-total">₹{{ item.lineTotal | number:'1.2-2' }}</div>
+        </div>
+      </div>
+
+      <div class="cart-totals">
+        <div class="total-row"><span>Subtotal</span><span>₹{{ subTotal | number:'1.2-2' }}</span></div>
+        <div class="total-row"><span>GST</span><span>₹{{ taxAmount | number:'1.2-2' }}</span></div>
+        <div class="total-row grand"><span>Grand Total</span><span>₹{{ grandTotal | number:'1.2-2' }}</span></div>
+      </div>
+
+      <button class="btn btn-primary btn-full" (click)="placeOrder()" [disabled]="placing">
+        <span class="material-icons">check</span>
+        {{ placing ? 'Placing Order…' : 'Place Order' }}
+      </button>
+    </ng-container>
+  </div>
+</div>

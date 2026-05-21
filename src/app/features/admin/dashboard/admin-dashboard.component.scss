@@ -1,0 +1,24 @@
+.territory-perf { margin-bottom: 20px; }
+.territory-grid { display: flex; flex-direction: column; gap: 16px; }
+.territory-row { display: grid; grid-template-columns: 100px 1fr 48px 120px; align-items: center; gap: 12px; font-size: 13px; }
+.territory-name { font-weight: 500; }
+.territory-bar-wrapper { background: var(--border-color); border-radius: 4px; height: 8px; overflow: hidden; }
+.territory-bar { height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.5s ease; max-width: 100%; }
+.territory-pct { font-weight: 600; color: var(--primary); text-align: right; }
+.territory-val { font-size: 11px; color: var(--text-muted); }
+
+.quick-links { margin-top: 0; }
+.quick-link {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 24px; text-align: center; position: relative;
+  color: var(--text-secondary); transition: all 0.2s; text-decoration: none !important;
+  .material-icons { font-size: 32px; color: var(--primary); }
+  div { font-size: 14px; font-weight: 500; }
+  &:hover { border-color: var(--primary); transform: translateY(-2px); }
+}
+.quick-badge {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--danger); color: #fff; border-radius: 50%;
+  width: 20px; height: 20px; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}

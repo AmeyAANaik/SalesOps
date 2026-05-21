@@ -1,0 +1,75 @@
+<app-page-header title="Invoices" subtitle="Manage invoices and delivery status"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading invoices...</div>
+
+<div class="invoice-layout" *ngIf="!loading">
+  <!-- Invoice List -->
+  <div class="invoice-list card">
+    <div *ngFor="let inv of invoices" class="invoice-row" [class.selected]="selected?.id === inv.id" (click)="select(inv)">
+      <div class="inv-num">{{ inv.invoiceNumber }}</div>
+      <div class="inv-outlet">{{ inv.outletName }}</div>
+      <div class="inv-row-bottom">
+        <span class="inv-amount">₹{{ inv.grandTotal | number:'1.0-0' }}</span>
+        <app-status-chip [status]="inv.deliveryStatus || inv.status"></app-status-chip>
+      </div>
+    </div>
+    <app-empty-state *ngIf="invoices.length === 0" message="No invoices yet" icon="receipt_long"></app-empty-state>
+  </div>
+
+  <!-- Invoice Detail -->
+  <div class="invoice-detail card" *ngIf="selected; else noSelection">
+    <div class="inv-header">
+      <div>
+        <h3 class="inv-title">{{ selected.invoiceNumber }}</h3>
+        <p class="inv-sub">{{ selected.outletName }}</p>
+      </div>
+      <app-status-chip [status]="selected.status"></app-status-chip>
+    </div>
+
+    <div class="detail-list">
+      <div class="detail-row"><span>Invoice Date</span><strong>{{ selected.invoiceDate | date:'dd MMM yyyy' }}</strong></div>
+      <div class="detail-row"><span>Due Date</span><strong>{{ selected.dueDate | date:'dd MMM yyyy' }}</strong></div>
+      <div class="detail-row"><span>Delivery</span><app-status-chip [status]="selected.deliveryStatus || 'packed'"></app-status-chip></div>
+    </div>
+
+    <table class="items-table">
+      <thead><tr><th>SKU</th><th>Qty</th><th>Price</th><th>Tax%</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let item of selected.items">
+          <td>{{ item.skuName }}</td>
+          <td>{{ item.qty }}</td>
+          <td>₹{{ item.price }}</td>
+          <td>{{ item.taxPercent }}%</td>
+          <td>₹{{ item.lineTotal | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="inv-totals">
+      <div class="total-row"><span>Subtotal</span><span>₹{{ selected.subTotal | number:'1.2-2' }}</span></div>
+      <div class="total-row"><span>CGST</span><span>₹{{ selected.cgst | number:'1.2-2' }}</span></div>
+      <div class="total-row"><span>SGST</span><span>₹{{ selected.sgst | number:'1.2-2' }}</span></div>
+      <div class="total-row grand"><span>Grand Total</span><span>₹{{ selected.grandTotal | number:'1.2-2' }}</span></div>
+      <div class="total-row balance"><span>Balance Due</span><span>₹{{ selected.balanceAmount | number:'1.2-2' }}</span></div>
+    </div>
+
+    <!-- Delivery Actions -->
+    <div class="delivery-actions">
+      <button class="btn btn-primary" *ngIf="selected.deliveryStatus === 'packed'" (click)="dispatch(selected)" [disabled]="processing">
+        <span class="material-icons">local_shipping</span> Dispatch
+      </button>
+      <button class="btn btn-success" *ngIf="selected.deliveryStatus === 'out_for_delivery'" (click)="markDelivered(selected)" [disabled]="processing">
+        <span class="material-icons">check_circle</span> Mark Delivered
+      </button>
+      <div class="alert alert-success mt-8" *ngIf="selected.deliveryStatus === 'delivered'">
+        Delivered on {{ selected.deliveryDate | date:'dd MMM yyyy' }}
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noSelection>
+    <div class="card no-selection">
+      <app-empty-state icon="receipt_long" message="Select an invoice to view details"></app-empty-state>
+    </div>
+  </ng-template>
+</div>

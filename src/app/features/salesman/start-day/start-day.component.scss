@@ -1,0 +1,17 @@
+.start-day-card { max-width: 620px; }
+
+.geo-panel {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border: 1.5px solid var(--border-color);
+  border-radius: 10px; margin-bottom: 16px; gap: 12px;
+
+  &.granted { border-color: var(--success); background: rgba(16,185,129,0.04); }
+}
+.geo-info { display: flex; align-items: center; gap: 12px; }
+.geo-icon { color: var(--primary); font-size: 22px; }
+.geo-title { font-weight: 600; font-size: 14px; }
+.geo-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.granted-text { color: var(--success); }
+.granted-badge { display: flex; align-items: center; gap: 4px; color: var(--success); font-size: 13px; font-weight: 600; .material-icons { font-size: 16px; } }
+.text-muted { color: var(--text-muted); font-weight: 400; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }

@@ -1,0 +1,54 @@
+<app-page-header title="Start Day" subtitle="Set up your day before heading out"></app-page-header>
+
+<div class="card start-day-card">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-control" type="date" formControlName="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Route / Beat</label>
+        <input class="form-control" type="text" formControlName="route" placeholder="e.g. Andheri Beat 1" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Vehicle Number <span class="text-muted">(optional)</span></label>
+      <input class="form-control" type="text" formControlName="vehicle" placeholder="MH 01 AB 1234" />
+    </div>
+
+    <!-- Geo Permission Mock -->
+    <div class="geo-panel" [class.granted]="form.get('geoConsent')?.value">
+      <div class="geo-info">
+        <span class="material-icons geo-icon">location_on</span>
+        <div>
+          <div class="geo-title">Location Access</div>
+          <div class="geo-desc" *ngIf="!form.get('geoConsent')?.value">Required for visit check-ins and route tracking</div>
+          <div class="geo-desc granted-text" *ngIf="form.get('geoConsent')?.value">
+            {{ geoMock.lat }}, {{ geoMock.lng }} ({{ geoMock.accuracy }})
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" (click)="requestGeo()" *ngIf="!form.get('geoConsent')?.value">
+        Allow Location
+      </button>
+      <span class="granted-badge" *ngIf="form.get('geoConsent')?.value">
+        <span class="material-icons">check_circle</span> Granted
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes <span class="text-muted">(optional)</span></label>
+      <textarea class="form-control" formControlName="notes" rows="2" placeholder="Any notes for today..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" [routerLink]="['/salesman/today']">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="loading">
+        <span class="material-icons">play_arrow</span>
+        {{ loading ? 'Starting...' : 'Start Day' }}
+      </button>
+    </div>
+  </form>
+</div>

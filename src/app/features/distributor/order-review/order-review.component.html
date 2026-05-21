@@ -1,0 +1,85 @@
+<app-page-header [title]="order?.orderNumber || 'Order Review'" [subtitle]="order?.outletName || ''">
+  <button class="btn btn-outline btn-sm" [routerLink]="['/distributor/orders']">
+    <span class="material-icons">arrow_back</span> Back
+  </button>
+</app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading order...</div>
+
+<ng-container *ngIf="!loading && order">
+  <!-- Status Banner -->
+  <div class="alert alert-{{ order.status === 'pending' ? 'warning' : order.status === 'approved' ? 'success' : order.status === 'rejected' ? 'danger' : 'info' }}">
+    <span class="material-icons">{{ order.status === 'pending' ? 'schedule' : order.status === 'approved' ? 'check_circle' : 'info' }}</span>
+    Order is <strong>{{ order.status | titlecase }}</strong>
+    <span *ngIf="order.rejectionReason"> — Reason: {{ order.rejectionReason }}</span>
+  </div>
+
+  <div class="grid-2">
+    <!-- Order Details Card -->
+    <div class="card">
+      <h3 class="section-title">Order Details</h3>
+      <div class="detail-list">
+        <div class="detail-row"><span>Order No</span><strong>{{ order.orderNumber }}</strong></div>
+        <div class="detail-row"><span>Outlet</span><strong>{{ order.outletName }}</strong></div>
+        <div class="detail-row"><span>Salesman</span><strong>{{ order.salesmanName }}</strong></div>
+        <div class="detail-row"><span>Order Date</span><strong>{{ order.orderDate | date:'dd MMM yyyy' }}</strong></div>
+      </div>
+
+      <!-- Order Items Table -->
+      <table class="items-table">
+        <thead>
+          <tr><th>SKU</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of order.items">
+            <td>{{ item.skuName }} <span class="sku-code">{{ item.skuCode }}</span></td>
+            <td>{{ item.qty }} {{ item.uom }}</td>
+            <td>₹{{ item.price }}</td>
+            <td>₹{{ item.lineTotal | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="order-totals">
+        <div class="total-row"><span>Subtotal</span><span>₹{{ order.subTotal | number:'1.2-2' }}</span></div>
+        <div class="total-row"><span>Tax</span><span>₹{{ order.taxAmount | number:'1.2-2' }}</span></div>
+        <div class="total-row grand"><span>Grand Total</span><span>₹{{ order.grandTotal | number:'1.2-2' }}</span></div>
+      </div>
+    </div>
+
+    <!-- Actions Card -->
+    <div class="card actions-card">
+      <h3 class="section-title">Actions</h3>
+
+      <!-- Approve / Reject (pending only) -->
+      <ng-container *ngIf="order.status === 'pending'">
+        <button class="btn btn-success btn-full" (click)="approve()" [disabled]="processing">
+          <span class="material-icons">check</span> Approve Order
+        </button>
+        <button class="btn btn-outline btn-full mt-8" (click)="showRejectForm = !showRejectForm">
+          <span class="material-icons">close</span> Reject Order
+        </button>
+        <div *ngIf="showRejectForm" class="reject-form">
+          <label class="form-label">Rejection Reason *</label>
+          <textarea class="form-control" [(ngModel)]="rejectionReason" rows="2" placeholder="Reason for rejection..."></textarea>
+          <button class="btn btn-danger btn-full mt-8" (click)="reject()" [disabled]="!rejectionReason || processing">
+            Confirm Rejection
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- Generate Invoice (approved only) -->
+      <ng-container *ngIf="order.status === 'approved'">
+        <div class="alert alert-success">Order approved. Ready to invoice.</div>
+        <button class="btn btn-primary btn-full" (click)="generateInvoice()" [disabled]="processing">
+          <span class="material-icons">receipt_long</span>
+          {{ processing ? 'Generating…' : 'Generate Invoice' }}
+        </button>
+      </ng-container>
+
+      <div *ngIf="order.status === 'invoiced'" class="alert alert-info">
+        <span class="material-icons">receipt</span> Invoice has been generated. Check Invoices tab.
+      </div>
+    </div>
+  </div>
+</ng-container>

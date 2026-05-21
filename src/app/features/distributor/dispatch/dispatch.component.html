@@ -1,0 +1,55 @@
+<app-page-header title="Dispatch / Delivery Tracking" subtitle="Track shipment status of invoices"></app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading dispatch data...</div>
+
+<div class="dispatch-grid" *ngIf="!loading">
+  <div *ngFor="let inv of invoices" class="dispatch-card card">
+    <div class="dispatch-header">
+      <div>
+        <div class="inv-number">{{ inv.invoiceNumber }}</div>
+        <div class="outlet-name">{{ inv.outletName }}</div>
+      </div>
+      <app-status-chip [status]="inv.deliveryStatus || inv.status"></app-status-chip>
+    </div>
+
+    <!-- Delivery Timeline -->
+    <div class="delivery-timeline">
+      <div class="step" [class.done]="['packed','out_for_delivery','delivered'].includes(inv.deliveryStatus || '')">
+        <span class="material-icons">inventory_2</span>
+        <span>Packed</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" [class.done]="['out_for_delivery','delivered'].includes(inv.deliveryStatus || '')">
+        <span class="material-icons">local_shipping</span>
+        <span>Dispatched</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" [class.done]="inv.deliveryStatus === 'delivered'">
+        <span class="material-icons">check_circle</span>
+        <span>Delivered</span>
+      </div>
+    </div>
+
+    <div class="dispatch-meta">
+      <span>₹{{ inv.grandTotal | number:'1.0-0' }}</span>
+      <span>{{ inv.invoiceDate | date:'dd MMM' }}</span>
+    </div>
+
+    <div class="dispatch-actions">
+      <button class="btn btn-primary btn-sm" *ngIf="inv.deliveryStatus === 'packed'" (click)="dispatch(inv)" [disabled]="processing[inv.id]">
+        <span class="material-icons">local_shipping</span> Dispatch
+      </button>
+      <ng-container *ngIf="inv.deliveryStatus === 'out_for_delivery'">
+        <button class="btn btn-success btn-sm" (click)="markDelivered(inv)" [disabled]="processing[inv.id]">
+          <span class="material-icons">check</span> Delivered
+        </button>
+        <button class="btn btn-warning btn-sm" (click)="markPartial(inv)" [disabled]="processing[inv.id]">Partial</button>
+      </ng-container>
+      <span class="delivered-label" *ngIf="inv.deliveryStatus === 'delivered'">
+        <span class="material-icons">done_all</span> Delivered {{ inv.deliveryDate | date:'dd MMM' }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<app-empty-state *ngIf="!loading && invoices.length === 0" message="No pending dispatches" icon="local_shipping"></app-empty-state>

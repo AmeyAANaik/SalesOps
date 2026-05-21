@@ -1,0 +1,30 @@
+<app-page-header title="Order Inbox" [subtitle]="pendingCount + ' orders awaiting approval'">
+  <span class="pending-badge" *ngIf="pendingCount > 0">{{ pendingCount }} Pending</span>
+</app-page-header>
+
+<div class="card filters-bar">
+  <input class="form-control search-input" [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()" placeholder="Search order or outlet…" />
+  <select class="form-control" [(ngModel)]="filterStatus" (ngModelChange)="applyFilter()">
+    <option value="">All Statuses</option>
+    <option *ngFor="let s of statusOptions.slice(1)" [value]="s">{{ s | titlecase }}</option>
+  </select>
+</div>
+
+<div *ngIf="loading" class="page-loading">Loading orders...</div>
+
+<div class="card" *ngIf="!loading">
+  <app-data-table
+    [columns]="[
+      { key: 'orderNumber', label: 'Order No' },
+      { key: 'outletName',  label: 'Outlet' },
+      { key: 'salesmanName',label: 'Salesman' },
+      { key: 'orderDate',   label: 'Date',   type: 'date' },
+      { key: 'grandTotal',  label: 'Amount', type: 'currency' },
+      { key: 'status',      label: 'Status', type: 'status' }
+    ]"
+    [rows]="filtered"
+    [loading]="loading"
+    emptyMessage="No orders found"
+    (rowClick)="openOrder($event)">
+  </app-data-table>
+</div>

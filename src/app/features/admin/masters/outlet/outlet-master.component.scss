@@ -1,0 +1,4 @@
+.outlet-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); &:last-child { border: none; } gap: 12px; }
+.outlet-name { font-weight: 600; font-size: 14px; }
+.outlet-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.outlet-status { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }

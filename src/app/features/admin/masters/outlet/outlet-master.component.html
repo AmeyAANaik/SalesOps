@@ -1,0 +1,20 @@
+<app-page-header title="Outlet Master" [subtitle]="outlets.length + ' outlets'">
+  <button class="btn btn-primary"><span class="material-icons">add</span> Add Outlet</button>
+</app-page-header>
+
+<div *ngIf="loading" class="page-loading">Loading outlets...</div>
+
+<div class="card" *ngIf="!loading">
+  <div *ngFor="let o of outlets" class="outlet-row">
+    <div class="outlet-info">
+      <div class="outlet-name">{{ o.name }}</div>
+      <div class="outlet-meta">{{ o.ownerName }} · {{ o.area }} · {{ o.type | titlecase }}</div>
+    </div>
+    <div class="outlet-status">
+      <app-status-chip [status]="o.approvalStatus"></app-status-chip>
+      <button class="btn btn-success btn-sm" *ngIf="o.approvalStatus === 'pending'" (click)="approve(o, $event)">
+        <span class="material-icons">check</span> Approve
+      </button>
+    </div>
+  </div>
+</div>

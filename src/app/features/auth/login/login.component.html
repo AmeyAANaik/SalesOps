@@ -1,0 +1,44 @@
+<div class="login-page">
+  <div class="login-brand">
+    <span class="material-icons brand-logo">store</span>
+    <h1 class="brand-title">SalesOps</h1>
+    <p class="brand-sub">FMCG Distribution Management</p>
+  </div>
+
+  <div class="login-card card">
+    <h2 class="login-title">Sign In</h2>
+    <p class="login-subtitle">Welcome back! Please enter your credentials.</p>
+
+    <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-control" type="email" formControlName="email" placeholder="you@company.com" autocomplete="email" />
+        <div class="form-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">Enter a valid email</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-field">
+          <input class="form-control" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" (click)="showPassword = !showPassword">
+            <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" [disabled]="loading">
+        <span class="material-icons" *ngIf="loading">autorenew</span>
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <div class="demo-section">
+      <p class="demo-label">Demo Accounts</p>
+      <div class="demo-pills">
+        <button *ngFor="let a of demoAccounts" class="demo-pill" (click)="fillDemo(a)">{{ a.label }}</button>
+      </div>
+    </div>
+  </div>
+</div>
