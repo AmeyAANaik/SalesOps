@@ -22,3 +22,16 @@ export interface DayPlan {
   totalCollections: number;
   status: 'not_started' | 'in_progress' | 'submitted';
 }
+
+export interface BeatDailyAnalysis {
+  date: string; // YYYY-MM-DD
+  beatId: string;
+  beatName: string;
+  plannedOutlets: number;
+  visited: number;
+  productiveCalls: number;
+  nonProductiveCalls: number;
+  salesValue: number;
+  collectionsValue: number;
+  completionPct: number; // visited/planned * 100
+}

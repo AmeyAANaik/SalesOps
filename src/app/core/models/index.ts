@@ -6,4 +6,6 @@ export * from './invoice.model';
 export * from './scheme.model';
 export * from './collection.model';
 export * from './beat.model';
+export * from './outstanding.model';
 export * from './api.model';
+export * from './analytics.model';

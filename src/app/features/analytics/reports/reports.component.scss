@@ -1,0 +1,34 @@
+.tabs-bar { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+.tab-btn { padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; &.active { color: var(--primary); border-bottom-color: var(--primary); } }
+.report-section { }
+.territory-row { display: grid; grid-template-columns: 100px 1fr 48px 80px; align-items: center; gap: 12px; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border-color); &:last-child { border: none; } }
+.territory-name { font-weight: 500; }
+.territory-bar-wrapper { background: var(--border-color); border-radius: 4px; height: 8px; overflow: hidden; }
+.territory-bar { height: 100%; background: var(--primary); border-radius: 4px; max-width: 100%; }
+.territory-pct { font-weight: 600; color: var(--primary); text-align: right; }
+.territory-val { font-size: 11px; color: var(--text-muted); }
+
+.sku-insights-card { margin-bottom: 14px; }
+.sku-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.sku-toolbar-title { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+.sku-toolbar-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.sku-toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sku-toolbar-actions .form-control { min-width: 170px; }
+
+.sku-trend-body { display: grid; grid-template-columns: 1fr 340px; gap: 12px; }
+.chart-box { border: 1px dashed var(--border-color); border-radius: 12px; padding: 12px; color: var(--text-muted); background: #fff; }
+.chart-title { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px; }
+.chart-canvas { height: 220px; }
+
+.sku-ai { border: 1px dashed var(--border-color); border-radius: 12px; padding: 12px; background: #fff; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.ai-title { font-size: 13px; font-weight: 800; color: var(--text-primary); }
+.ai-empty { color: var(--text-muted); font-size: 13px; }
+.ai-box { margin-top: 6px; }
+.ai-headline { font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+.ai-bullets { margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; }
+.ai-bullets li { margin: 6px 0; }
+
+@media (max-width: 980px) {
+  .sku-trend-body { grid-template-columns: 1fr; }
+}

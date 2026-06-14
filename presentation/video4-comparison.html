@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SalesOps — Salesman's Day: Before & After</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f3f6fb;
+  --bg-soft:#e6edf7;
+  --bg-blue:#dce8f8;
+  --ink:#1e293b;
+  --muted:#64748b;
+  --line:#d5deea;
+  --before:#6b7280;
+  --before-soft:#f3f4f6;
+  --before-line:#d1d5db;
+  --after:#2563eb;
+  --after-soft:#dbeafe;
+  --after-line:#93c5fd;
+  --after-deep:#1d4ed8;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;width:1280px;height:720px;background:var(--bg);color:var(--ink)}
+
+/* BG */
+.bg{position:fixed;inset:0;
+  background:radial-gradient(ellipse at 0% 0%,var(--bg-blue) 0%,transparent 45%),
+             radial-gradient(ellipse at 100% 100%,var(--bg-soft) 0%,transparent 45%),var(--bg);
+  z-index:0}
+.bg-dots{position:fixed;inset:0;z-index:0;
+  background-image:radial-gradient(#c4d2e3 1px,transparent 1px);
+  background-size:28px 28px;opacity:0.35}
+
+/* Progress */
+#prog{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,#64748b,#2563eb);width:0%;z-index:999;transition:width 0.5s}
+
+/* Scenes */
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 0.45s;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scene.active{opacity:1;pointer-events:all}
+
+/* Keyframes */
+@keyframes fu{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sl{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:translateX(0)}}
+@keyframes sr{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pi{from{opacity:0;transform:scale(0.55)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes cross{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tick{0%{stroke-dashoffset:40}100%{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes barG{from{width:0}to{width:var(--w)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes slideD{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bgFlash{0%{opacity:0.15}100%{opacity:0}}
+@keyframes pinDrop{0%{transform:translateY(-30px);opacity:0}80%{transform:translateY(4px)}100%{transform:translateY(0);opacity:1}}
+
+.fu{animation:fu 0.55s ease forwards;opacity:0}
+.sl{animation:sl 0.55s ease forwards;opacity:0}
+.sr{animation:sr 0.55s ease forwards;opacity:0}
+.pi{animation:pi 0.5s cubic-bezier(.34,1.56,.64,1) forwards;opacity:0}
+.d1{animation-delay:.2s}.d2{animation-delay:.45s}.d3{animation-delay:.7s}
+.d4{animation-delay:.95s}.d5{animation-delay:1.2s}.d6{animation-delay:1.5s}
+.d7{animation-delay:1.8s}.d8{animation-delay:2.2s}.d9{animation-delay:2.6s}
+
+/* Split layout */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%;height:100%}
+.side{padding:32px 36px;display:flex;flex-direction:column;gap:0;position:relative;overflow:hidden}
+.side-before{background:#fafafa;border-right:2px solid var(--before-line)}
+.side-after{background:#f7fbff}
+.side-label{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;align-self:flex-start}
+.label-before{background:var(--before-soft);color:var(--before)}
+.label-after{background:var(--after-soft);color:var(--after)}
+.side-title{font-size:22px;font-weight:800;color:var(--ink);margin-bottom:6px;line-height:1.2}
+.side-sub{font-size:13px;color:#7b8798;margin-bottom:20px;line-height:1.5}
+
+/* Card styles */
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;border:1.5px solid #e5e7eb;box-shadow:0 2px 12px rgba(15,23,42,0.05)}
+.card-bad{border-color:var(--before-line);background:#fff}
+.card-good{border-color:var(--after-line);background:#fff}
+.card-icon{font-size:22px;margin-bottom:6px;display:block}
+.card-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.card-text{font-size:11.5px;color:var(--muted);line-height:1.5}
+.card-text b{color:var(--before)}
+.card-text-good b{color:var(--after)}
+
+/* Pain tag */
+.pain-tag{display:inline-flex;align-items:center;gap:5px;background:var(--before-soft);border:1px solid var(--before-line);color:var(--before);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;margin-top:6px}
+.win-tag{display:inline-flex;align-items:center;gap:5px;background:var(--after-soft);border:1px solid var(--after-line);color:var(--after-deep);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;margin-top:6px}
+
+/* Divider line */
+.scene-divider{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:0;height:100%;pointer-events:none}
+.divider-vs{background:var(--ink);color:#fff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;position:absolute;top:50%;transform:translate(-50%,-50%);left:50%;z-index:11;box-shadow:0 4px 20px rgba(15,23,42,0.2)}
+
+/* Step number */
+.step-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+
+/* Timeline dot on side */
+.tl-step{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start}
+.tl-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+
+/* Floating annotation */
+.annotation{position:absolute;background:#fff;border-radius:10px;padding:7px 12px;font-size:11px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.1);white-space:nowrap;border:1px solid}
+
+/* WhatsApp mock */
+.wa-msg{background:#eef2f7;border-radius:10px 10px 0 10px;padding:10px 14px;font-size:11.5px;color:var(--ink);max-width:220px;position:relative;line-height:1.5;box-shadow:0 1px 4px rgba(15,23,42,0.08)}
+.wa-meta{font-size:9px;color:#94a3b8;text-align:right;margin-top:4px}
+.wa-read{color:var(--after)}
+
+/* Map pins */
+.map-mock{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:12px;padding:16px;position:relative;height:110px;overflow:hidden}
+.map-road-h{position:absolute;height:3px;background:rgba(255,255,255,0.7);border-radius:2px}
+.map-road-v{position:absolute;width:3px;background:rgba(255,255,255,0.7);border-radius:2px}
+.map-pin{position:absolute;font-size:20px;animation:pinDrop 0.4s ease forwards;opacity:0}
+.map-label{position:absolute;background:var(--ink);color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+
+/* Order mock */
+.sku-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #edf2f7}
+.sku-name{font-size:11px;color:var(--ink);flex:1}
+.sku-qty{font-size:11px;color:var(--after);font-weight:700;width:28px;text-align:center}
+.sku-price{font-size:11px;color:var(--muted);width:52px;text-align:right}
+.scheme-badge{background:var(--after-soft);color:var(--after-deep);border:1px solid var(--after-line);border-radius:6px;padding:1px 6px;font-size:9px;font-weight:700}
+
+/* Collection mock */
+.coll-method{display:flex;gap:8px;margin-bottom:10px}
+.coll-btn{flex:1;padding:8px;border-radius:10px;text-align:center;font-size:11px;font-weight:600;border:1.5px solid}
+
+/* ── SCENE 1: Title ── */
+#s1{}
+.s1-wrap{text-align:center;max-width:800px}
+.s1-kicker{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--after);margin-bottom:16px}
+.s1-h{font-size:58px;font-weight:900;line-height:1;letter-spacing:-2px;margin-bottom:16px}
+.s1-h .before{color:var(--before)}.s1-h .sep{color:#94a3b8;font-size:36px;display:block;margin:4px 0}.s1-h .after{color:var(--after)}
+.s1-sub{font-size:18px;color:#5a7a8a;line-height:1.5;margin-bottom:32px}
+.s1-person{font-size:64px;animation:float 3s ease infinite;display:inline-block}
+.s1-pills{display:flex;gap:10px;justify-content:center}
+.s1-pill{background:#fff;border:1.5px solid;border-radius:20px;padding:8px 18px;font-size:12px;font-weight:600}
+
+/* Controls */
+#ctrl{position:fixed;bottom:18px;right:18px;display:flex;gap:8px;z-index:200}
+.btn{background:#fff;border:1.5px solid var(--after-line);color:var(--after);padding:8px 16px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(37,99,235,0.1)}
+.btn:hover{background:var(--after);color:#fff}
+#sc-lbl{position:fixed;bottom:22px;left:18px;font-size:10px;color:#b2c8cc;letter-spacing:2px;text-transform:uppercase;z-index:200}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-dots"></div>
+<div id="prog"></div>
+<div id="sc-lbl">SALESOPS — SALESMAN'S DAY</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 1 — TITLE
+════════════════════════════════════════ -->
+<div class="scene active" id="s1">
+  <div class="s1-wrap">
+    <div class="s1-kicker fu">Salesman's Day — A Real Story</div>
+    <div class="s1-person fu d1">🧑‍💼</div>
+    <div class="s1-h fu d2">
+      <span class="before">Manual & Broken</span>
+      <span class="sep">→ becomes →</span>
+      <span class="after">Digital & Effortless</span>
+    </div>
+    <div class="s1-sub fu d4">See how SalesOps transforms every step of a field salesman's day —<br>from morning beat plan to end-of-day report.</div>
+    <div class="s1-pills fu d6">
+      <div class="s1-pill" style="border-color:var(--before-line);color:var(--before)">⏱ 6 Pain Points Solved</div>
+      <div class="s1-pill" style="border-color:var(--after-line);color:var(--after)">✓ Before vs After Each Step</div>
+      <div class="s1-pill" style="border-color:var(--after-line);color:var(--after-deep)">📱 One App Does It All</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 2 — BEAT PLAN
+════════════════════════════════════════ -->
+<div class="scene" id="s2">
+  <div style="width:100%;height:100%;position:relative">
+    <!-- Top banner -->
+    <div class="fu" style="position:absolute;top:22px;left:0;right:0;text-align:center;z-index:10">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:8px 20px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+        <span>📋</span> Step 1 — Morning Beat Plan
+      </div>
+    </div>
+
+    <div class="split" style="padding-top:72px">
+      <!-- BEFORE -->
+      <div class="side side-before">
+        <div class="side-label label-before sl">✕ Current Way</div>
+        <div class="side-title sl d1">Beat plan on WhatsApp</div>
+        <div class="side-sub sl d2">Salesman wakes up, checks phone — 47 messages in the distributor group</div>
+
+        <!-- WhatsApp mock -->
+        <div class="card card-bad sl d3" style="padding:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--before-line)">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--after-soft);display:flex;align-items:center;justify-content:center;font-size:16px">💬</div>
+            <div><div style="font-size:12px;font-weight:700">Suresh Distributor Group</div><div style="font-size:9px;color:#94a3b8">47 unread messages</div></div>
+          </div>
+          <div class="wa-msg" style="animation:fu 0.4s ease 0.8s forwards;opacity:0">
+            Amit bhai, aaj ka beat:<br>
+            Ram Gen Store, Shyam Kirana,<br>
+            D-Mart, Patel Wholesale,<br>
+            Hotel Sagar (new address - ask Ramesh bhai)<br>
+            <div class="wa-meta">7:43 AM <span class="wa-read">✓✓</span></div>
+          </div>
+        </div>
+        <div class="tl-step sl d5">
+          <div class="tl-dot" style="background:var(--before)"></div>
+          <div style="font-size:11.5px;color:#64748b">Address for "Hotel Sagar" is wrong — wastes 20 min</div>
+        </div>
+        <div class="tl-step sl d6">
+          <div class="tl-dot" style="background:var(--before)"></div>
+          <div style="font-size:11.5px;color:#64748b">Last-minute outlet added — no context on who to meet</div>
+        </div>
+        <div class="pain-tag sl d7"><span>⏱</span> 20–30 min wasted finding correct info every morning</div>
+      </div>
+
+      <!-- AFTER -->
+      <div class="side side-after">
+        <div class="side-label label-after sr">✓ SalesOps Way</div>
+        <div class="side-title sr d1">Digital route, ready to go</div>
+        <div class="side-sub sr d2">App opens — today's 8 outlets are already pinned. One tap to start.</div>
+
+        <!-- Map mock -->
+        <div class="card card-good sr d3" style="padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--after);margin-bottom:10px">📍 Today's Beat — Andheri West</div>
+          <div class="map-mock">
+            <div class="map-road-h" style="top:40%;width:100%"></div>
+            <div class="map-road-h" style="top:70%;width:60%;left:20%"></div>
+            <div class="map-road-v" style="left:35%;height:100%"></div>
+            <div class="map-road-v" style="left:65%;height:80%;top:20%"></div>
+            <div class="map-pin" style="top:12%;left:28%;animation-delay:0.8s">📍</div>
+            <div class="map-pin" style="top:35%;left:58%;animation-delay:1.0s">📍</div>
+            <div class="map-pin" style="top:55%;left:20%;animation-delay:1.2s">📍</div>
+            <div class="map-pin" style="top:65%;left:70%;animation-delay:1.4s">📍</div>
+            <div class="map-pin" style="top:20%;left:72%;animation-delay:1.6s">📍</div>
+            <div class="map-label" style="top:4%;left:28%;animation:fu 0.3s 1.8s ease forwards;opacity:0">Ram General</div>
+            <div class="map-label" style="top:28%;left:58%;animation:fu 0.3s 2.0s ease forwards;opacity:0">Shyam Kirana</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <div style="flex:1;background:#eff6ff;border-radius:8px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--after)">8</div><div style="font-size:9px;color:#94a3b8">OUTLETS</div></div>
+            <div style="flex:1;background:#f1f5f9;border-radius:8px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--ink)">12 km</div><div style="font-size:9px;color:#94a3b8">ROUTE</div></div>
+            <div style="flex:1;background:#eff6ff;border-radius:8px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:800;color:var(--after-deep)">~4 hrs</div><div style="font-size:9px;color:#94a3b8">ESTIMATED</div></div>
+          </div>
+        </div>
+        <div class="win-tag sr d7"><span>⚡</span> Start day in under 30 seconds — no confusion</div>
+      </div>
+    </div>
+
+    <div class="divider-vs pi d1">VS</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 3 — OUTLET VISIT
+════════════════════════════════════════ -->
+<div class="scene" id="s3">
+  <div style="width:100%;height:100%;position:relative">
+    <div class="fu" style="position:absolute;top:22px;left:0;right:0;text-align:center;z-index:10">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:8px 20px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+        <span>🏬</span> Step 2 — Reaching the Outlet
+      </div>
+    </div>
+
+    <div class="split" style="padding-top:72px">
+      <div class="side side-before">
+        <div class="side-label label-before sl">✕ Current Way</div>
+        <div class="side-title sl d1">Flying blind at the counter</div>
+        <div class="side-sub sl d2">Salesman has no idea about outstanding dues, credit, or history</div>
+
+        <div class="card card-bad sl d3">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <span style="font-size:28px">🏪</span>
+            <div><div style="font-size:13px;font-weight:700">Ram General Store</div><div style="font-size:10px;color:#94a3b8">Arriving at outlet...</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="background:#f3f4f6;border-radius:8px;padding:8px 12px;font-size:11.5px;color:var(--before);display:flex;align-items:center;gap:6px"><span>❓</span> Credit limit? <span style="color:#94a3b8">No idea</span></div>
+            <div style="background:#f3f4f6;border-radius:8px;padding:8px 12px;font-size:11.5px;color:var(--before);display:flex;align-items:center;gap:6px"><span>❓</span> Outstanding dues? <span style="color:#94a3b8">Has to call distributor</span></div>
+            <div style="background:#f3f4f6;border-radius:8px;padding:8px 12px;font-size:11.5px;color:var(--before);display:flex;align-items:center;gap:6px"><span>❓</span> Last order date? <span style="color:#94a3b8">Memory / guess</span></div>
+            <div style="background:#f3f4f6;border-radius:8px;padding:8px 12px;font-size:11.5px;color:var(--before);display:flex;align-items:center;gap:6px"><span>❓</span> Shelf stock status? <span style="color:#94a3b8">Eye estimate only</span></div>
+          </div>
+        </div>
+        <div class="tl-step sl d6">
+          <div class="tl-dot" style="background:var(--before)"></div>
+          <div style="font-size:11.5px;color:#64748b">Calls distributor to check dues — 3–5 min wait, sometimes wrong info</div>
+        </div>
+        <div class="pain-tag sl d7"><span>😤</span> Gives extra credit without knowing ₹8,000 is overdue → dispute later</div>
+      </div>
+
+      <div class="side side-after">
+        <div class="side-label label-after sr">✓ SalesOps Way</div>
+        <div class="side-title sr d1">Full outlet profile — instant</div>
+        <div class="side-sub sr d2">GPS check-in triggers complete outlet context before salesman says hello</div>
+
+        <div class="card card-good sr d3">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:28px">🏪</span>
+              <div><div style="font-size:13px;font-weight:700">Ram General Store</div><div style="font-size:10px;color:var(--after)">📍 Checked in — 9:14 AM</div></div>
+            </div>
+            <span style="background:var(--after-soft);color:var(--after);padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700">ACTIVE</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="background:#eff6ff;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:16px;font-weight:800;color:var(--after)">₹10,000</div>
+              <div style="font-size:9px;color:#94a3b8;margin-top:2px">CREDIT LIMIT</div>
+            </div>
+            <div style="background:#f1f5f9;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:16px;font-weight:800;color:var(--ink)">₹4,500</div>
+              <div style="font-size:9px;color:#94a3b8;margin-top:2px">OUTSTANDING</div>
+            </div>
+            <div style="background:#eff6ff;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:15px;font-weight:800;color:var(--after-deep)">12 days</div>
+              <div style="font-size:9px;color:#94a3b8;margin-top:2px">LAST ORDER</div>
+            </div>
+            <div style="background:#f1f5f9;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:15px;font-weight:800;color:var(--before)">₹5,500</div>
+              <div style="font-size:9px;color:#94a3b8;margin-top:2px">AVAILABLE CREDIT</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;background:#eff6ff;border:1px solid var(--after-line);border-radius:8px;padding:8px 12px;font-size:10.5px;color:var(--after-deep);display:flex;align-items:center;gap:6px">
+            <span>✦</span> <strong>AI Shelf Insight:</strong> Surf Excel facings low — recommend push today
+          </div>
+        </div>
+        <div class="win-tag sr d7"><span>✓</span> Zero calls to distributor. Everything in one screen.</div>
+      </div>
+    </div>
+    <div class="divider-vs pi d1">VS</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 4 — ORDER BOOKING
+════════════════════════════════════════ -->
+<div class="scene" id="s4">
+  <div style="width:100%;height:100%;position:relative">
+    <div class="fu" style="position:absolute;top:22px;left:0;right:0;text-align:center;z-index:10">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:8px 20px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+        <span>🛒</span> Step 3 — Booking the Order
+      </div>
+    </div>
+
+    <div class="split" style="padding-top:72px">
+      <div class="side side-before">
+        <div class="side-label label-before sl">✕ Current Way</div>
+        <div class="side-title sl d1">Phone call + paper notepad</div>
+        <div class="side-sub sl d2">Salesman reads out items over the phone while shopkeeper waits</div>
+
+        <div class="card card-bad sl d3">
+          <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px">
+            <span style="font-size:36px;animation:shake 1s ease 1s infinite">📞</span>
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:4px">Calling distributor office...</div>
+              <div style="font-size:11px;color:#94a3b8;line-height:1.6">
+                "Bhai, Ram General Store se order le raha hoon...<br>
+                Surf Excel 1kg — 6 pieces<br>
+                Lifebuoy 100g — 12 pieces...<br>
+                Wait, what was the rate for Knorr again?"
+              </div>
+            </div>
+          </div>
+          <div style="height:1px;background:var(--before-line);margin:8px 0"></div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;gap:6px;align-items:center">
+              <span style="color:var(--before);font-size:12px">✕</span>
+              <span style="font-size:11px;color:#64748b">No scheme info — manually remembers or misses</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span style="color:var(--before);font-size:12px">✕</span>
+              <span style="font-size:11px;color:#64748b">Distributor types order manually into Tally</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span style="color:var(--before);font-size:12px">✕</span>
+              <span style="font-size:11px;color:#64748b">15–20 min per outlet on call</span>
+            </div>
+          </div>
+        </div>
+        <div class="pain-tag sl d6"><span>⏱</span> 8 outlets × 15 min = 2 hrs just on phone calls</div>
+      </div>
+
+      <div class="side side-after">
+        <div class="side-label label-after sr">✓ SalesOps Way</div>
+        <div class="side-title sr d1">Digital catalogue, 3 minutes</div>
+        <div class="side-sub sr d2">Tap SKU, set quantity — schemes auto-apply, order sent instantly</div>
+
+        <div class="card card-good sr d3" style="padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--after);margin-bottom:8px">📦 Order — Ram General Store</div>
+          <div class="sku-row" style="animation:fu 0.4s ease 0.8s forwards;opacity:0">
+            <div class="sku-name">Surf Excel 1kg</div>
+            <div class="sku-qty">6</div>
+            <div class="sku-price">₹720</div>
+          </div>
+          <div class="sku-row" style="animation:fu 0.4s ease 1.0s forwards;opacity:0">
+            <div class="sku-name">Lifebuoy 100g</div>
+            <div class="sku-qty">12</div>
+            <div class="sku-price">₹336</div>
+          </div>
+          <div class="sku-row" style="animation:fu 0.4s ease 1.2s forwards;opacity:0">
+            <div class="sku-name" style="display:flex;align-items:center;gap:6px">Knorr Noodles 70g <span class="scheme-badge">Buy 4 Get 1</span></div>
+            <div class="sku-qty">20</div>
+            <div class="sku-price">₹240</div>
+          </div>
+          <div class="sku-row" style="animation:fu 0.4s ease 1.4s forwards;opacity:0">
+            <div class="sku-name">Vim Bar 200g</div>
+            <div class="sku-qty">8</div>
+            <div class="sku-price">₹176</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:2px solid #dbeafe;animation:fu 0.4s ease 1.6s forwards;opacity:0">
+            <div style="font-size:13px;font-weight:800;color:var(--ink)">Total: ₹1,472</div>
+            <div style="background:var(--after);color:#fff;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700">✓ Confirm Order</div>
+          </div>
+        </div>
+        <div class="win-tag sr d7"><span>⚡</span> 3–5 min. Order lands in distributor inbox instantly.</div>
+      </div>
+    </div>
+    <div class="divider-vs pi d1">VS</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 5 — COLLECTIONS
+════════════════════════════════════════ -->
+<div class="scene" id="s5">
+  <div style="width:100%;height:100%;position:relative">
+    <div class="fu" style="position:absolute;top:22px;left:0;right:0;text-align:center;z-index:10">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:8px 20px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+        <span>💰</span> Step 4 — Collecting Payments
+      </div>
+    </div>
+
+    <div class="split" style="padding-top:72px">
+      <div class="side side-before">
+        <div class="side-label label-before sl">✕ Current Way</div>
+        <div class="side-title sl d1">Physical cash book, no receipt</div>
+        <div class="side-sub sl d2">Cash collected in pocket, noted in diary — reconciled at night or next day</div>
+
+        <div class="card card-bad sl d3">
+          <div style="font-size:28px;margin-bottom:8px">📓</div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#1a2744">Salesman's collection diary (end of day)</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11px">
+            <tr style="background:#f3f4f6">
+              <td style="padding:5px 8px;border-bottom:1px solid var(--before-line);color:var(--ink)">Ram General</td>
+              <td style="padding:5px 8px;border-bottom:1px solid var(--before-line);color:var(--muted)">Cash</td>
+              <td style="padding:5px 8px;border-bottom:1px solid var(--before-line);color:var(--before);text-align:right">₹3,000?</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 8px;border-bottom:1px solid #f5f5f5;color:var(--ink)">Shyam Kirana</td>
+              <td style="padding:5px 8px;border-bottom:1px solid #f5f5f5;color:var(--muted)">Cheque</td>
+              <td style="padding:5px 8px;border-bottom:1px solid #f5f5f5;color:var(--muted);text-align:right">₹1,500</td>
+            </tr>
+            <tr style="background:#f3f4f6">
+              <td style="padding:5px 8px;color:var(--ink)">D-Mart</td>
+              <td style="padding:5px 8px;color:var(--muted)">Cash</td>
+              <td style="padding:5px 8px;color:var(--before);text-align:right">forgot amt</td>
+            </tr>
+          </table>
+          <div style="margin-top:10px;padding:8px;background:#f3f4f6;border-radius:6px;font-size:11px;color:var(--before)">
+            ⚠ "D-Mart bhai said he paid ₹2,000 but salesman's book says ₹1,500" — dispute
+          </div>
+        </div>
+        <div class="pain-tag sl d6"><span>😤</span> 38% of all collection disputes come from manual tracking</div>
+      </div>
+
+      <div class="side side-after">
+        <div class="side-label label-after sr">✓ SalesOps Way</div>
+        <div class="side-title sr d1">Digital receipt, zero disputes</div>
+        <div class="side-sub sr d2">Enter amount, select mode — receipt generated, synced to distributor instantly</div>
+
+        <div class="card card-good sr d3" style="padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--after);margin-bottom:10px">💳 Record Collection — Ram General Store</div>
+          <div class="coll-method" style="animation:fu 0.4s ease 0.8s forwards;opacity:0">
+            <div class="coll-btn" style="border-color:var(--after-line);background:var(--after-soft);color:var(--after)">💵 Cash</div>
+            <div class="coll-btn" style="border-color:var(--line);background:#f8fafc;color:#94a3b8">🧾 Cheque</div>
+            <div class="coll-btn" style="border-color:var(--line);background:#f8fafc;color:#94a3b8">📱 UPI</div>
+          </div>
+          <div style="background:#eff6ff;border-radius:8px;padding:12px;text-align:center;animation:fu 0.4s ease 1.0s forwards;opacity:0;margin-bottom:10px">
+            <div style="font-size:28px;font-weight:800;color:var(--after)">₹3,000</div>
+            <div style="font-size:10px;color:#94a3b8">Amount Entered</div>
+          </div>
+          <div style="background:#eff6ff;border-radius:8px;padding:10px 14px;animation:fu 0.4s ease 1.4s forwards;opacity:0">
+            <div style="font-size:11px;font-weight:700;color:var(--after-deep);margin-bottom:4px">✅ Receipt Generated — 9:38 AM</div>
+            <div style="font-size:10px;color:#64748b">Synced to Suresh Distributor · Running total today: <strong style="color:var(--after)">₹6,200</strong></div>
+          </div>
+        </div>
+        <div class="win-tag sr d7"><span>✓</span> Real-time sync. Dispute rate: near zero.</div>
+      </div>
+    </div>
+    <div class="divider-vs pi d1">VS</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 6 — END OF DAY
+════════════════════════════════════════ -->
+<div class="scene" id="s6">
+  <div style="width:100%;height:100%;position:relative">
+    <div class="fu" style="position:absolute;top:22px;left:0;right:0;text-align:center;z-index:10">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:8px 20px;font-size:14px;font-weight:700;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,0.06)">
+        <span>🌆</span> Step 5 — End of Day Report
+      </div>
+    </div>
+
+    <div class="split" style="padding-top:72px">
+      <div class="side side-before">
+        <div class="side-label label-before sl">✕ Current Way</div>
+        <div class="side-title sl d1">45 minutes on WhatsApp</div>
+        <div class="side-sub sl d2">Salesman compiles the day on his phone after reaching home</div>
+
+        <div class="card card-bad sl d3">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span style="font-size:24px">💬</span>
+            <div>
+              <div style="font-size:12px;font-weight:700">Message to Suresh Bhai — 9:12 PM</div>
+              <div style="font-size:9px;color:#94a3b8">145 words typed manually</div>
+            </div>
+          </div>
+          <div class="wa-msg" style="max-width:100%;animation:fu 0.4s ease 0.8s forwards;opacity:0;font-size:10.5px">
+            Aaj ka report:<br>
+            Outlets visited: 6 (2 missed — Ram was closed, D-Mart manager busy)<br>
+            Orders: ₹8,400 approx total<br>
+            Collections: ₹6,200 cash (Patel still owes ₹1,800)<br>
+            Knorr out of stock at 3 places<br>
+            Tomorrow beat — same as Monday last week?
+            <div class="wa-meta">9:12 PM <span class="wa-read">✓</span></div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--before);display:flex;align-items:center;gap:5px">
+            <span>⚠</span> Data buried in chat — never enters any system
+          </div>
+        </div>
+        <div class="pain-tag sl d6"><span>⏱</span> Salesman spends 30–45 min every evening just on reporting</div>
+      </div>
+
+      <div class="side side-after">
+        <div class="side-label label-after sr">✓ SalesOps Way</div>
+        <div class="side-title sr d1">Two taps. Done. Auto-sent.</div>
+        <div class="side-sub sr d2">Everything collected during the day auto-compiles into EOD report</div>
+
+        <div class="card card-good sr d3" style="padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--after);margin-bottom:12px">🔚 End Day — Tap to Submit</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;animation:fu 0.4s ease 0.8s forwards;opacity:0">
+            <div style="background:#eff6ff;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:18px;font-weight:800;color:var(--after)">6/8</div>
+              <div style="font-size:9px;color:#94a3b8">OUTLETS VISITED</div>
+            </div>
+            <div style="background:#f1f5f9;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:18px;font-weight:800;color:var(--ink)">₹8,400</div>
+              <div style="font-size:9px;color:#94a3b8">ORDERS PLACED</div>
+            </div>
+            <div style="background:#eff6ff;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:18px;font-weight:800;color:var(--after-deep)">₹6,200</div>
+              <div style="font-size:9px;color:#94a3b8">COLLECTED</div>
+            </div>
+            <div style="background:#f1f5f9;border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:18px;font-weight:800;color:var(--before)">3</div>
+              <div style="font-size:9px;color:#94a3b8">SKU GAPS FLAGGED</div>
+            </div>
+          </div>
+          <div style="background:#eff6ff;border-radius:10px;padding:12px;text-align:center;animation:fu 0.4s ease 1.4s forwards;opacity:0">
+            <div style="font-size:14px;font-weight:700;color:var(--after-deep);margin-bottom:2px">✅ Report auto-sent to Suresh Distributor</div>
+            <div style="font-size:10px;color:#64748b">6:05 PM · Synced to dashboard</div>
+          </div>
+        </div>
+        <div class="win-tag sr d7"><span>⚡</span> 2 taps. Visible to distributor + admin immediately.</div>
+      </div>
+    </div>
+    <div class="divider-vs pi d1">VS</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 7 — IMPACT SUMMARY
+════════════════════════════════════════ -->
+<div class="scene" id="s7">
+  <div style="width:1080px">
+    <div style="text-align:center;margin-bottom:32px">
+      <div class="fu" style="font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--after);margin-bottom:8px">The Transformation</div>
+      <div class="fu d1" style="font-size:38px;font-weight:900;color:var(--ink);line-height:1.1">One Salesman's Day — <span style="color:var(--after)">Before vs After</span></div>
+    </div>
+
+    <!-- Comparison table -->
+    <div class="fu d2" style="background:#fff;border-radius:18px;border:1.5px solid var(--line);overflow:hidden;box-shadow:0 4px 24px rgba(37,99,235,0.08);margin-bottom:20px">
+      <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;background:#f8fbff;padding:10px 20px;border-bottom:2px solid var(--line)">
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px">Step</div>
+        <div style="font-size:11px;font-weight:700;color:var(--before);text-transform:uppercase;letter-spacing:1px">❌ Before</div>
+        <div style="font-size:11px;font-weight:700;color:var(--after);text-transform:uppercase;letter-spacing:1px">✓ SalesOps</div>
+      </div>
+      <div id="impactRows"></div>
+    </div>
+
+    <!-- Bottom stats -->
+    <div class="fu d8" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+      <div style="background:#fff;border-radius:14px;padding:18px;text-align:center;border:1.5px solid var(--line)">
+        <div style="font-size:28px;font-weight:800;color:var(--after-deep)" id="sv1">0 min</div>
+        <div style="font-size:11px;color:#5a7a8a;margin-top:4px">Saved daily on beat plan</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;padding:18px;text-align:center;border:1.5px solid var(--line)">
+        <div style="font-size:28px;font-weight:800;color:var(--after)" id="sv2">0x</div>
+        <div style="font-size:11px;color:#5a7a8a;margin-top:4px">Faster order booking</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;padding:18px;text-align:center;border:1.5px solid var(--line)">
+        <div style="font-size:28px;font-weight:800;color:var(--before)" id="sv3">0%</div>
+        <div style="font-size:11px;color:#5a7a8a;margin-top:4px">Reduction in disputes</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;padding:18px;text-align:center;border:1.5px solid var(--line)">
+        <div style="font-size:28px;font-weight:800;color:var(--ink)" id="sv4">0 hrs</div>
+        <div style="font-size:11px;color:#5a7a8a;margin-top:4px">Saved on EOD reporting</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ctrl">
+  <button class="btn" onclick="prev()">← Back</button>
+  <button class="btn" id="pb" onclick="togglePlay()">▶ Play</button>
+  <button class="btn" onclick="next()">Next →</button>
+  <button class="btn" onclick="rec()" id="rb">⏺ Record</button>
+</div>
+
+<script>
+const scenes = document.querySelectorAll('.scene');
+const dur = [7000, 11000, 11000, 11000, 11000, 11000, 12000];
+const totalDur = dur.reduce((a,b)=>a+b,0);
+let cur=0, playing=false, timer=null, recorder, chunks=[];
+
+// Impact table rows
+const rows = [
+  ['Morning Beat Plan','WhatsApp message — 20 min wasted','Digital map — Start in 30 sec'],
+  ['Outlet Visit Info','No data — must call distributor','Full profile: credit, dues, AI insight'],
+  ['Order Booking','15–20 min phone call per outlet','3–5 min on app — scheme auto-applied'],
+  ['Collections','Physical diary — disputes daily','Digital receipt — synced instantly'],
+  ['EOD Report','30–45 min WhatsApp typing','2 taps — auto-generated & sent'],
+];
+
+function buildTable(){
+  const c = document.getElementById('impactRows');
+  if(!c) return;
+  rows.forEach((r,i)=>{
+    const d = document.createElement('div');
+    d.style.cssText='display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:10px 20px;border-bottom:1px solid #edf2f7;animation:fu 0.4s ease '+(0.8+i*0.2)+'s forwards;opacity:0';
+    d.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--ink)">${r[0]}</div>
+                 <div style="font-size:11.5px;color:var(--before)">${r[1]}</div>
+                 <div style="font-size:11.5px;color:var(--after)">${r[2]}</div>`;
+    c.appendChild(d);
+  });
+}
+
+function showScene(n){
+  scenes.forEach(s=>s.classList.remove('active'));
+  scenes[n].classList.add('active');
+  cur=n;
+  const done=dur.slice(0,n).reduce((a,b)=>a+b,0);
+  document.getElementById('prog').style.width=((done/totalDur)*100)+'%';
+  if(n===6){buildTable();setTimeout(()=>{
+    animCount('sv1',0,25,' min',1200);
+    animCount('sv2',0,4,'x',1000);
+    animCount('sv3',0,38,'%',1400);
+    animCount('sv4',0,1,' hr',1000);
+  },500);}
+}
+
+function animCount(id,from,to,suf,d){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const s=performance.now();
+  (function step(now){
+    const t=Math.min((now-s)/d,1),e=1-(1-t)**3,v=Math.round(from+(to-from)*e);
+    el.textContent=(to>3?'+':'')+v+suf; if(t<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+function next(){if(cur<scenes.length-1)showScene(cur+1);else if(playing)stopPlay();}
+function prev(){if(cur>0)showScene(cur-1);}
+function togglePlay(){playing?stopPlay():startPlay();}
+function startPlay(){playing=true;document.getElementById('pb').textContent='⏸ Pause';schedule();}
+function stopPlay(){playing=false;clearTimeout(timer);document.getElementById('pb').textContent='▶ Play';}
+function schedule(){if(!playing)return;timer=setTimeout(()=>{if(cur<scenes.length-1){showScene(cur+1);schedule();}else stopPlay();},dur[cur]);}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')next();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')prev();
+  if(e.key===' '){e.preventDefault();togglePlay();}
+});
+
+async function rec(){
+  if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+  try{
+    const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});
+    chunks=[];recorder=new MediaRecorder(s,{mimeType:'video/webm;codecs=vp9'});
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=()=>{
+      const b=new Blob(chunks,{type:'video/webm'});const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download='salesops-salesman-comparison.webm';a.click();
+      s.getTracks().forEach(t=>t.stop());document.getElementById('rb').textContent='⏺ Record';
+    };
+    recorder.start();document.getElementById('rb').textContent='⏹ Stop';
+    showScene(0);startPlay();
+  }catch(e){alert('Screen capture denied.');}
+}
+
+showScene(0);
+</script>
+</body>
+</html>

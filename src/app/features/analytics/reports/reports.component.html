@@ -43,6 +43,71 @@
 
   <!-- SKU Performance -->
   <div *ngIf="activeReport === 'sku'" class="report-section">
+    <div class="card sku-insights-card">
+      <div class="sku-toolbar">
+        <div class="sku-toolbar-left">
+          <div class="sku-toolbar-title">SKU Trend</div>
+          <div class="sku-toolbar-sub">MoM / QoQ trend + AI suggestions (mock)</div>
+        </div>
+        <div class="sku-toolbar-actions">
+          <select class="form-control" [(ngModel)]="selectedSkuId">
+            <option *ngFor="let row of skuPerformance" [value]="row.skuId">{{ row.name }}</option>
+          </select>
+          <select class="form-control" [(ngModel)]="trendMode">
+            <option value="mom">MoM (Monthly)</option>
+            <option value="qoq">QoQ (Quarterly)</option>
+          </select>
+          <input class="form-control" type="date" [(ngModel)]="fromDate" />
+          <input class="form-control" type="date" [(ngModel)]="toDate" />
+          <button class="btn btn-primary btn-sm" (click)="onApplySkuTrend()">
+            <span class="material-icons">refresh</span> Apply
+          </button>
+        </div>
+      </div>
+
+      <div class="alert alert-warning" *ngIf="trendError">
+        <span class="material-icons">info</span> {{ trendError }}
+      </div>
+
+      <div class="sku-trend-body">
+        <div class="sku-chart">
+          <div class="chart-box" *ngIf="trendLoading">Loading trend…</div>
+          <div class="chart-box" *ngIf="!trendLoading && trend?.points?.length === 0">No trend data in selected window.</div>
+          <div class="chart-box" *ngIf="!trendLoading && trend?.points?.length">
+            <div class="chart-title">{{ trend?.skuName }} ({{ trendMode === 'mom' ? 'Monthly' : 'Quarterly' }})</div>
+            <div class="chart-canvas">
+              <canvas #skuTrendCanvas></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="sku-ai">
+          <div class="ai-head">
+            <div class="ai-title">AI Insight</div>
+            <button class="btn btn-outline btn-sm" (click)="generateAiInsight()" [disabled]="aiLoading || !trend">
+              <span class="material-icons">auto_awesome</span>
+              {{ aiLoading ? 'Generating…' : 'Generate' }}
+            </button>
+          </div>
+
+          <div class="alert alert-warning" *ngIf="aiError">
+            <span class="material-icons">info</span> {{ aiError }}
+          </div>
+
+          <div class="ai-empty" *ngIf="!aiLoading && !aiInsight">
+            Generate an insight to get suggestions for ordering, visibility, and demand signals.
+          </div>
+
+          <div *ngIf="aiInsight" class="ai-box">
+            <div class="ai-headline">{{ aiInsight.headline }}</div>
+            <ul class="ai-bullets">
+              <li *ngFor="let b of aiInsight.bullets">{{ b }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <app-data-table
         [columns]="[
@@ -51,6 +116,7 @@
           { key: 'salesValue', label: 'Value', type: 'currency' }
         ]"
         [rows]="skuPerformance"
+        (rowClick)="onSkuRowClick($event)"
         emptyMessage="No data">
       </app-data-table>
     </div>

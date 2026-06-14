@@ -1,9 +1,13 @@
 <app-page-header title="Today's Overview" [subtitle]="today">
-  <button class="btn btn-outline btn-sm" (click)="endDay()" *ngIf="dayPlan?.status === 'in_progress'">
-    <span class="material-icons">check</span> End Day
-  </button>
   <button class="btn btn-primary" (click)="startDay()" *ngIf="dayPlan?.status === 'not_started'">
     <span class="material-icons">play_arrow</span> Start Day
+  </button>
+  <button
+    class="btn btn-outline btn-sm"
+    (click)="endDay()"
+    [disabled]="dayPlan?.status !== 'in_progress'"
+    [title]="dayPlan?.status !== 'in_progress' ? 'Start Day to enable End Day' : 'End your day'">
+    <span class="material-icons">check</span> End Day
   </button>
 </app-page-header>
 
@@ -55,19 +59,56 @@
         <span class="material-icons">route</span>
         <span>Beat Plan</span>
       </button>
+      <button class="action-tile" [routerLink]="['/salesman/reports']">
+        <span class="material-icons">bar_chart</span>
+        <span>Reports</span>
+      </button>
       <button class="action-tile" [routerLink]="['/salesman/collections']">
         <span class="material-icons">payments</span>
         <span>Collections</span>
-      </button>
-      <button class="action-tile" (click)="endDay()" *ngIf="dayPlan.status !== 'not_started'">
-        <span class="material-icons">flag</span>
-        <span>End Day</span>
       </button>
       <button class="action-tile" (click)="startDay()" *ngIf="dayPlan.status === 'not_started'">
         <span class="material-icons">play_circle</span>
         <span>Start Day</span>
       </button>
+      <button class="action-tile" (click)="endDay()" [class.disabled]="dayPlan.status !== 'in_progress'" [disabled]="dayPlan.status !== 'in_progress'">
+        <span class="material-icons">flag</span>
+        <span>End Day</span>
+      </button>
     </div>
+  </div>
+
+  <!-- Beat Analysis -->
+  <div class="card beat-analysis">
+    <div class="beat-analysis-header">
+      <div>
+        <h3 class="section-title">Beat Analysis</h3>
+        <div class="section-sub">Date-wise performance tracking (planned → visited → productive/non-productive)</div>
+      </div>
+      <div class="beat-analysis-actions">
+        <input class="form-control" type="date" [(ngModel)]="analysisDate" (ngModelChange)="loadBeatAnalysis()" />
+      </div>
+    </div>
+
+    <div class="alert alert-warning" *ngIf="beatAnalysisError">
+      <span class="material-icons">info</span> {{ beatAnalysisError }}
+    </div>
+
+    <app-data-table
+      [columns]="[
+        { key: 'beatName', label: 'Beat' },
+        { key: 'plannedOutlets', label: 'Planned' },
+        { key: 'visited', label: 'Visited' },
+        { key: 'productiveCalls', label: 'Productive Calls' },
+        { key: 'nonProductiveCalls', label: 'Non-productive Calls' },
+        { key: 'salesValue', label: 'Sales', type: 'currency' },
+        { key: 'collectionsValue', label: 'Collections', type: 'currency' },
+        { key: 'completionPct', label: 'Completion %' }
+      ]"
+      [rows]="beatAnalysis"
+      [loading]="beatAnalysisLoading"
+      emptyMessage="No beat data for selected date">
+    </app-data-table>
   </div>
 
   <!-- Day Status Banner -->

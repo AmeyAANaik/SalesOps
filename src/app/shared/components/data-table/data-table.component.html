@@ -16,7 +16,7 @@
           <app-empty-state [message]="emptyMessage" icon="search_off"></app-empty-state>
         </td>
       </tr>
-      <tr *ngFor="let row of rows" (click)="rowClick.emit(row)" class="data-row">
+      <tr *ngFor="let row of rows" (click)="rowClick.emit(row)" class="data-row" [ngClass]="rowClass ? rowClass(row) : null">
         <td *ngFor="let col of columns">
           <ng-container [ngSwitch]="col.type">
             <app-status-chip *ngSwitchCase="'status'" [status]="getValue(row, col.key)"></app-status-chip>

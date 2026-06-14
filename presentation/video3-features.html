@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesOps — Feature Overview</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#f0fbfc;
+  font-family:'Segoe UI',system-ui,sans-serif;
+  overflow:hidden;width:1280px;height:720px;
+  color:#1a2744
+}
+
+/* Progress */
+#progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,#0abfbc,#00e5cc);width:0;z-index:999;transition:width 0.5s ease}
+
+/* BG gradient */
+.bg-grad{
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse at 0% 0%,#c8f5f4 0%,transparent 50%),
+             radial-gradient(ellipse at 100% 100%,#c3f0f5 0%,transparent 50%),
+             #f7fdfd;
+  z-index:0
+}
+
+/* Dot grid pattern */
+.bg-dots{
+  position:fixed;inset:0;z-index:0;
+  background-image:radial-gradient(#b2e4e4 1px,transparent 1px);
+  background-size:32px 32px;
+  opacity:0.4
+}
+
+/* Scene base */
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.5s;z-index:1}
+.scene.active{opacity:1;pointer-events:all}
+
+/* Keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes wiggle{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes drawDash{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+@keyframes stampIn{from{opacity:0;transform:scale(2) rotate(-15deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+
+.fu{animation:fadeUp 0.6s ease forwards;opacity:0}
+.fi{animation:fadeIn 0.5s ease forwards;opacity:0}
+.sl{animation:slideL 0.6s ease forwards;opacity:0}
+.sr{animation:slideR 0.6s ease forwards;opacity:0}
+.pi{animation:popIn 0.5s cubic-bezier(.34,1.56,.64,1) forwards;opacity:0}
+
+.d1{animation-delay:0.2s}.d2{animation-delay:0.5s}.d3{animation-delay:0.8s}
+.d4{animation-delay:1.1s}.d5{animation-delay:1.4s}.d6{animation-delay:1.7s}
+.d7{animation-delay:2.0s}.d8{animation-delay:2.4s}.d9{animation-delay:2.8s}
+
+/* ── Flat character SVG helper ── */
+.char-wrap{display:flex;flex-direction:column;align-items:center;gap:0}
+.char-label{font-size:11px;font-weight:700;color:#1a2744;margin-top:8px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* Card style */
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 20px rgba(10,191,188,0.10);border:1px solid #e0f7f7}
+.card-teal{border-left:4px solid #0abfbc}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+
+/* ── SCENE 1: Title ── */
+#s1{}
+.s1-eyebrow{font-size:12px;font-weight:700;color:#0abfbc;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.s1-title{font-size:68px;font-weight:800;color:#1a2744;line-height:1;letter-spacing:-2px}
+.s1-title span{color:#0abfbc}
+.s1-sub{font-size:18px;color:#5a7a8a;margin-top:14px;font-weight:400}
+.s1-pills{display:flex;gap:12px;margin-top:32px}
+.s1-pill{background:#fff;border:1.5px solid #b2e4e4;border-radius:24px;padding:8px 20px;font-size:13px;font-weight:600;color:#0abfbc;display:flex;align-items:center;gap:6px;box-shadow:0 2px 12px rgba(10,191,188,0.1)}
+.s1-right{position:relative;width:320px;height:320px}
+
+/* ── SCENE 2: Problem ── */
+#s2{}
+.prob-wrap{width:1100px}
+.scene-eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.scene-title{font-size:36px;font-weight:800;color:#1a2744;margin-bottom:32px;line-height:1.2}
+.prob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.prob-card{background:#fff;border-radius:16px;padding:24px;border:1px solid #ffe4e4;position:relative;overflow:hidden}
+.prob-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f87171,#ef4444)}
+.prob-icon{font-size:36px;margin-bottom:12px;display:block}
+.prob-title{font-size:14px;font-weight:700;color:#1a2744;margin-bottom:8px}
+.prob-points{list-style:none;padding:0}
+.prob-points li{font-size:12px;color:#64748b;padding:4px 0 4px 14px;position:relative;border-bottom:1px solid #fef2f2;line-height:1.4}
+.prob-points li::before{content:'✕';position:absolute;left:0;color:#f87171;font-size:10px;top:5px}
+.cost-banner{background:#fff5f5;border:1.5px solid #fca5a5;border-radius:12px;padding:16px 24px;display:flex;gap:32px;margin-top:20px;justify-content:center}
+.cost-item{text-align:center}
+.cost-val{font-size:22px;font-weight:800;color:#ef4444}
+.cost-lbl{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+
+/* ── SCENE 3: Connection hub (like thumbnail) ── */
+#s3{}
+.hub-wrap{position:relative;width:1100px;height:580px}
+.hub-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);z-index:10}
+.hub-card{background:#fff;border-radius:20px;padding:24px 28px;box-shadow:0 8px 40px rgba(10,191,188,0.18);border:2px solid #0abfbc;width:240px;text-align:center}
+.hub-title{font-size:20px;font-weight:800;color:#0abfbc;margin-bottom:4px}
+.hub-sub{font-size:11px;color:#5a7a8a}
+.hub-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.hub-metric{background:#f0fafa;border-radius:8px;padding:8px;text-align:center}
+.hub-metric-val{font-size:16px;font-weight:800;color:#1a2744}
+.hub-metric-lbl{font-size:9px;color:#94a3b8;text-transform:uppercase}
+
+.role-bubble{position:absolute;z-index:10}
+.role-card-hub{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 24px rgba(0,0,0,0.08);border:1.5px solid #e0f7f7;width:200px;text-align:center}
+.role-avatar{width:56px;height:56px;border-radius:12px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.role-card-name{font-size:14px;font-weight:700;color:#1a2744;margin-bottom:3px}
+.role-card-sub{font-size:10px;color:#94a3b8;line-height:1.4}
+.role-card-badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:9px;font-weight:700;margin-top:8px;text-transform:uppercase}
+
+/* Connection lines SVG */
+.hub-svg{position:absolute;inset:0;z-index:5;pointer-events:none}
+.dash-line{stroke-dasharray:8,6;stroke-width:2;fill:none;animation:drawDash 1.5s ease forwards;stroke-dashoffset:300}
+
+/* scene-3 role positions */
+.rb-tl{top:40px;left:60px}
+.rb-bl{bottom:60px;left:60px}
+.rb-tr{top:40px;right:60px}
+.rb-br{bottom:60px;right:60px}
+
+/* floating badges */
+.float-badge{position:absolute;background:#fff;border-radius:10px;padding:6px 12px;box-shadow:0 3px 16px rgba(0,0,0,0.1);font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid #e0f7f7}
+
+/* ── SCENE 4: Salesman ── */
+#s4{}
+.flow-scene{width:1080px}
+.flow-header{margin-bottom:28px}
+.flow-steps{display:flex;align-items:stretch;gap:0;margin-bottom:24px}
+.flow-step-box{background:#fff;border-radius:14px;padding:18px 14px;text-align:center;flex:1;border:1.5px solid #e0f7f7;position:relative}
+.flow-step-box.active-step{border-color:#0abfbc;box-shadow:0 4px 20px rgba(10,191,188,0.15)}
+.flow-step-num{width:22px;height:22px;border-radius:50%;background:#0abfbc;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.flow-step-icon{font-size:26px;margin-bottom:8px;display:block}
+.flow-step-name{font-size:12px;font-weight:700;color:#1a2744;margin-bottom:4px}
+.flow-step-detail{font-size:10px;color:#94a3b8;line-height:1.4}
+.flow-connector{width:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.flow-connector::after{content:'';display:block;width:100%;height:2px;background:linear-gradient(90deg,#0abfbc,#00e5cc);border-radius:1px}
+.insight-bar{display:flex;gap:14px}
+.insight-pill{flex:1;background:#fff;border-radius:12px;padding:14px 16px;border:1px solid #e0f7f7;display:flex;align-items:center;gap:10px}
+.ip-icon{font-size:22px;flex-shrink:0}
+.ip-text{font-size:12px;color:#1a2744;font-weight:500}
+.ip-sub{font-size:10px;color:#94a3b8;margin-top:2px}
+
+/* ── SCENE 5: Distributor ── */
+#s5{}
+.dist-scene{width:1080px}
+.dist-pipeline{display:flex;gap:0;align-items:stretch;margin-bottom:24px}
+.dist-pipe-step{flex:1;background:#fff;border-radius:14px;padding:18px 14px;text-align:center;border:1.5px solid #e0f7f7;position:relative}
+.dist-pipe-step .flow-step-icon{font-size:28px}
+.dist-pipe-arrow{width:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#b2e4e4;font-size:18px}
+.dist-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dist-b-card{background:#fff;border-radius:14px;padding:18px;border:1px solid #e0f7f7}
+.dist-b-title{font-size:13px;font-weight:700;color:#1a2744;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.bucket-row{display:flex;gap:8px;margin-top:8px}
+.bucket{flex:1;border-radius:8px;padding:10px 6px;text-align:center}
+.bucket-val{font-size:14px;font-weight:800}
+.bucket-lbl{font-size:9px;margin-top:2px;opacity:0.7}
+
+/* ── SCENE 6: Admin ── */
+#s6{}
+.admin-scene{width:1080px}
+.admin-cols{display:grid;grid-template-columns:1fr 2fr;gap:24px}
+.admin-left-card{background:#fff;border-radius:16px;padding:24px;border:1.5px solid #0abfbc;box-shadow:0 4px 24px rgba(10,191,188,0.12)}
+.admin-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.akpi{background:#f0fafa;border-radius:10px;padding:12px;text-align:center}
+.akpi-val{font-size:20px;font-weight:800;color:#0abfbc}
+.akpi-lbl{font-size:9px;color:#94a3b8;text-transform:uppercase;margin-top:2px}
+.territory-bar{margin-top:12px}
+.t-row{margin-bottom:8px}
+.t-label{display:flex;justify-content:space-between;font-size:11px;color:#5a7a8a;margin-bottom:3px}
+.t-track{height:6px;background:#e8f9f9;border-radius:3px;overflow:hidden}
+.t-fill{height:100%;border-radius:3px;width:0;animation:barGrow 1s ease forwards}
+.admin-right-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-feat-card{background:#fff;border-radius:14px;padding:16px;border:1px solid #e0f7f7;display:flex;gap:12px;align-items:flex-start}
+.afc-icon{font-size:26px;flex-shrink:0}
+.afc-title{font-size:13px;font-weight:700;color:#1a2744;margin-bottom:5px}
+.afc-list{list-style:none;padding:0}
+.afc-list li{font-size:10px;color:#94a3b8;padding:2px 0 2px 10px;position:relative}
+.afc-list li::before{content:'›';position:absolute;left:0;color:#0abfbc;font-weight:700}
+
+/* ── SCENE 7: Reports + AI ── */
+#s7{}
+.rep-scene{width:1080px}
+.rep-tabs{display:flex;gap:12px;margin-bottom:20px}
+.rep-tab{padding:8px 20px;border-radius:20px;font-size:12px;font-weight:700;border:1.5px solid #e0f7f7;color:#5a7a8a;background:#fff}
+.rep-tab.active{background:#0abfbc;color:#fff;border-color:#0abfbc}
+.rep-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+.rep-card{background:#fff;border-radius:14px;padding:20px;border:1px solid #e0f7f7}
+.rep-card-title{font-size:13px;font-weight:700;color:#1a2744;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.rep-bar-row{margin-bottom:8px}
+.rep-bar-label{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:3px}
+.rep-bar-track{height:5px;background:#f0f9f9;border-radius:3px;overflow:hidden}
+.rep-bar-fill{height:100%;border-radius:3px;width:0;animation:barGrow 1.2s ease forwards}
+.stat4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat4-box{background:#f8fffe;border-radius:8px;padding:10px;text-align:center}
+.stat4-val{font-size:18px;font-weight:800;color:#0abfbc}
+.stat4-lbl{font-size:9px;color:#94a3b8;margin-top:2px;text-transform:uppercase}
+.ai-strip{background:linear-gradient(135deg,#f0fafa,#e8f7f7);border:1.5px solid #b2e4e4;border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:16px}
+.ai-glow{width:36px;height:36px;background:linear-gradient(135deg,#0abfbc,#00e5cc);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ai-text{font-size:13px;font-weight:600;color:#1a2744}
+.ai-sub{font-size:11px;color:#5a7a8a;margin-top:2px}
+.ai-features{display:flex;gap:10px;margin-left:auto}
+.ai-chip{background:#fff;border:1px solid #b2e4e4;border-radius:16px;padding:5px 12px;font-size:10px;color:#0abfbc;font-weight:600}
+
+/* ── SCENE 8: Impact ── */
+#s8{}
+.impact-scene{width:1080px;text-align:center}
+.impact-title{font-size:42px;font-weight:800;color:#1a2744;margin-bottom:8px;line-height:1.1}
+.impact-title span{color:#0abfbc}
+.impact-sub{font-size:16px;color:#5a7a8a;margin-bottom:40px}
+.impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:32px}
+.impact-stat{background:#fff;border-radius:18px;padding:28px 20px;border:1.5px solid #e0f7f7;box-shadow:0 2px 16px rgba(10,191,188,0.08)}
+.impact-val{font-size:36px;font-weight:800;margin-bottom:6px}
+.impact-lbl{font-size:12px;color:#5a7a8a;line-height:1.4}
+.bottom-strip{display:flex;gap:16px;justify-content:center}
+.bs-item{background:#fff;border-radius:12px;padding:12px 20px;border:1px solid #e0f7f7;font-size:13px;color:#1a2744;font-weight:600;display:flex;align-items:center;gap:8px}
+
+/* Controls */
+#ctrl{position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:100}
+.btn{background:#fff;border:1.5px solid #b2e4e4;color:#0abfbc;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.2s;box-shadow:0 2px 10px rgba(10,191,188,0.1)}
+.btn:hover{background:#0abfbc;color:#fff;border-color:#0abfbc}
+#scene-label{position:fixed;bottom:22px;left:20px;color:#b2c8cc;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+#scene-counter{position:fixed;top:14px;right:20px;color:#b2c8cc;font-size:11px;font-weight:600;z-index:100}
+</style>
+</head>
+<body>
+
+<div class="bg-grad"></div>
+<div class="bg-dots"></div>
+<div id="progress"></div>
+<div id="scene-label">SALESOPS</div>
+<div id="scene-counter">1 / 8</div>
+
+<!-- ═══ SCENE 1: Title ═══ -->
+<div class="scene active" id="s1">
+  <div style="display:flex;align-items:center;gap:80px;width:1080px">
+    <div style="flex:1">
+      <div class="s1-eyebrow fu">Field Sales · Distribution · Analytics</div>
+      <div class="s1-title fu d1">Sales<span>Ops</span></div>
+      <div class="s1-sub fu d2">Intelligent Distribution Management<br>for FMCG Field Sales</div>
+      <div class="s1-pills fu d4">
+        <div class="s1-pill">🧑‍💼 Salesman App</div>
+        <div class="s1-pill">🏪 Distributor Hub</div>
+        <div class="s1-pill">👔 Admin Panel</div>
+      </div>
+      <div class="s1-pills fu d6" style="margin-top:10px">
+        <div class="s1-pill" style="color:#1a2744;border-color:#e0f0f0">📱 PWA — Works Offline</div>
+        <div class="s1-pill" style="color:#1a2744;border-color:#e0f0f0">✦ AI-Powered Insights</div>
+      </div>
+    </div>
+    <!-- Illustration -->
+    <div class="s1-right sr d2" style="flex-shrink:0">
+      <svg width="320" height="320" viewBox="0 0 320 320">
+        <!-- Central laptop -->
+        <g transform="translate(80,110)">
+          <rect x="10" y="0" width="140" height="90" rx="10" fill="white" stroke="#b2e4e4" stroke-width="2"/>
+          <rect x="20" y="10" width="55" height="35" rx="4" fill="#f0fafa" stroke="#d1eff0" stroke-width="1"/>
+          <polyline points="25,40 35,28 45,35 55,20 65,30 70,25" fill="none" stroke="#0abfbc" stroke-width="2" stroke-linecap="round"/>
+          <rect x="84" y="10" width="56" height="35" rx="4" fill="#f0fafa" stroke="#d1eff0" stroke-width="1"/>
+          <circle cx="112" cy="27" r="14" fill="none" stroke="#0abfbc" stroke-width="2.5"/>
+          <path d="M112 27 L112 13 A14 14 0 0 1 126 27 Z" fill="#0abfbc"/>
+          <rect x="20" y="52" width="120" height="5" rx="2" fill="#e8f7f7"/>
+          <rect x="20" y="62" width="80" height="4" rx="2" fill="#f0fafa" stroke="#d1eff0" stroke-width="1"/>
+          <rect x="20" y="69" width="95" height="4" rx="2" fill="#f0fafa" stroke="#d1eff0" stroke-width="1"/>
+          <rect x="20" y="76" width="60" height="4" rx="2" fill="#f0fafa" stroke="#d1eff0" stroke-width="1"/>
+          <rect x="0" y="90" width="160" height="8" rx="2" fill="#e0f2f2"/>
+          <rect x="30" y="98" width="100" height="6" rx="3" fill="#d0ecec"/>
+        </g>
+        <!-- Person TL -->
+        <g class="fu" style="animation-delay:0.8s" transform="translate(10,20)">
+          <rect x="0" y="0" width="70" height="80" rx="10" fill="white" stroke="#b2e4e4" stroke-width="1.5"/>
+          <circle cx="35" cy="22" r="14" fill="#0abfbc"/>
+          <rect x="15" y="40" width="40" height="35" rx="8" fill="#00d4d8"/>
+          <rect x="25" y="35" width="20" height="10" rx="5" fill="#1a2744"/>
+        </g>
+        <!-- Person TR -->
+        <g class="fu" style="animation-delay:1s" transform="translate(238,20)">
+          <rect x="0" y="0" width="70" height="80" rx="10" fill="white" stroke="#b2e4e4" stroke-width="1.5"/>
+          <circle cx="35" cy="22" r="14" fill="#1a2744"/>
+          <rect x="15" y="40" width="40" height="35" rx="8" fill="#2d4a7a"/>
+          <circle cx="22" cy="20" r="4" fill="#f59e0b"/>
+        </g>
+        <!-- Person BL -->
+        <g class="fu" style="animation-delay:1.2s" transform="translate(10,220)">
+          <rect x="0" y="0" width="70" height="80" rx="10" fill="white" stroke="#b2e4e4" stroke-width="1.5"/>
+          <circle cx="35" cy="22" r="14" fill="#0abfbc"/>
+          <rect x="15" y="40" width="40" height="35" rx="8" fill="#00b4c4"/>
+          <rect x="28" y="50" width="14" height="2" rx="1" fill="white" opacity="0.6"/>
+          <rect x="28" y="55" width="10" height="2" rx="1" fill="white" opacity="0.4"/>
+        </g>
+        <!-- Person BR -->
+        <g class="fu" style="animation-delay:1.4s" transform="translate(238,220)">
+          <rect x="0" y="0" width="70" height="80" rx="10" fill="white" stroke="#b2e4e4" stroke-width="1.5"/>
+          <circle cx="35" cy="22" r="14" fill="#10b981"/>
+          <rect x="15" y="40" width="40" height="35" rx="8" fill="#059669"/>
+          <circle cx="50" cy="75" r="9" fill="#fbbf24"/>
+          <text x="50" y="79" text-anchor="middle" font-size="10" fill="#1a2744">:)</text>
+        </g>
+        <!-- Dotted connections -->
+        <line x1="80" y1="60" x2="100" y2="130" stroke="#b2e4e4" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <line x1="240" y1="60" x2="220" y2="130" stroke="#b2e4e4" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <line x1="80" y1="260" x2="100" y2="210" stroke="#b2e4e4" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <line x1="240" y1="260" x2="220" y2="210" stroke="#b2e4e4" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- Dots -->
+        <circle cx="160" cy="28" r="3" fill="#0abfbc" opacity="0.5"/>
+        <circle cx="90" cy="160" r="3" fill="#b2e4e4"/>
+        <circle cx="230" cy="160" r="3" fill="#b2e4e4"/>
+        <circle cx="160" cy="290" r="3" fill="#0abfbc" opacity="0.5"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 2: Problem Statement ═══ -->
+<div class="scene" id="s2">
+  <div class="prob-wrap">
+    <div class="scene-eyebrow fu" style="color:#ef4444">The Problem</div>
+    <div class="scene-title fu d1">FMCG Field Sales is <span style="color:#ef4444">Broken</span> Today</div>
+    <div class="prob-grid">
+      <div class="prob-card sl d2">
+        <span class="prob-icon">🧑‍💼</span>
+        <div class="prob-title">Salesman Has No System</div>
+        <ul class="prob-points">
+          <li>Beat plans on paper / WhatsApp</li>
+          <li>Orders taken by phone call — lost, misread</li>
+          <li>Collections in physical ledger — days to reconcile</li>
+          <li>No proof of outlet visit — accountability zero</li>
+        </ul>
+      </div>
+      <div class="prob-card fu d3">
+        <span class="prob-icon">🏪</span>
+        <div class="prob-title">Distributor Flying Blind</div>
+        <ul class="prob-points">
+          <li>No real-time view of secondary sales</li>
+          <li>Outstanding payments tracked in Excel</li>
+          <li>Scheme info reaches field late or wrong</li>
+          <li>Invoice disputes — no digital trail</li>
+        </ul>
+      </div>
+      <div class="prob-card sr d4">
+        <span class="prob-icon">👔</span>
+        <div class="prob-title">Admin Has Zero Visibility</div>
+        <ul class="prob-points">
+          <li>Reports compiled manually in Excel — weekly</li>
+          <li>Cannot identify inactive outlets or territories</li>
+          <li>No data on slow-moving SKUs</li>
+          <li>Must hire supervisors just to know what's happening</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cost-banner fu d6">
+      <div class="cost-item"><div class="cost-val">₹12L+</div><div class="cost-lbl">Revenue Lost / Month</div></div>
+      <div style="width:1px;background:#fca5a5"></div>
+      <div class="cost-item"><div class="cost-val">23%</div><div class="cost-lbl">Order Error Rate</div></div>
+      <div style="width:1px;background:#fca5a5"></div>
+      <div class="cost-item"><div class="cost-val">4–5 Days</div><div class="cost-lbl">Report Delay</div></div>
+      <div style="width:1px;background:#fca5a5"></div>
+      <div class="cost-item"><div class="cost-val">38%</div><div class="cost-lbl">Collection Disputes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 3: Solution Hub (like thumbnail) ═══ -->
+<div class="scene" id="s3">
+  <div class="hub-wrap">
+    <!-- Title top center -->
+    <div class="fu" style="position:absolute;top:10px;left:0;right:0;text-align:center">
+      <div class="scene-eyebrow" style="color:#0abfbc">The Solution</div>
+      <div style="font-size:32px;font-weight:800;color:#1a2744">One Platform — <span style="color:#0abfbc">Connected, Real-Time</span></div>
+    </div>
+
+    <!-- SVG dotted connections -->
+    <svg class="hub-svg" viewBox="0 0 1100 580">
+      <!-- TL to center -->
+      <path d="M 240 160 Q 450 160 490 280" stroke="#b2e4e4" stroke-width="2" stroke-dasharray="8,5" fill="none" class="dash-line" style="animation-delay:0.8s"/>
+      <!-- BL to center -->
+      <path d="M 240 420 Q 450 420 490 330" stroke="#b2e4e4" stroke-width="2" stroke-dasharray="8,5" fill="none" class="dash-line" style="animation-delay:1.0s"/>
+      <!-- TR to center -->
+      <path d="M 860 160 Q 650 160 610 280" stroke="#b2e4e4" stroke-width="2" stroke-dasharray="8,5" fill="none" class="dash-line" style="animation-delay:1.2s"/>
+      <!-- BR to center -->
+      <path d="M 860 420 Q 650 420 610 330" stroke="#b2e4e4" stroke-width="2" stroke-dasharray="8,5" fill="none" class="dash-line" style="animation-delay:1.4s"/>
+      <!-- Connection dots -->
+      <circle cx="240" cy="160" r="5" fill="#0abfbc" opacity="0.6"/>
+      <circle cx="240" cy="420" r="5" fill="#0abfbc" opacity="0.6"/>
+      <circle cx="860" cy="160" r="5" fill="#0abfbc" opacity="0.6"/>
+      <circle cx="860" cy="420" r="5" fill="#0abfbc" opacity="0.6"/>
+      <circle cx="550" cy="220" r="4" fill="#b2e4e4"/>
+      <circle cx="550" cy="360" r="4" fill="#b2e4e4"/>
+    </svg>
+
+    <!-- Center Hub -->
+    <div class="hub-center pi d1">
+      <div class="hub-card">
+        <div style="font-size:36px;margin-bottom:6px">💻</div>
+        <div class="hub-title">SalesOps</div>
+        <div class="hub-sub">Real-time sync · All roles · All data</div>
+        <div class="hub-metrics">
+          <div class="hub-metric"><div class="hub-metric-val" style="color:#0abfbc">28</div><div class="hub-metric-lbl">Features</div></div>
+          <div class="hub-metric"><div class="hub-metric-val" style="color:#10b981">3</div><div class="hub-metric-lbl">Roles</div></div>
+          <div class="hub-metric"><div class="hub-metric-val" style="color:#f59e0b">PWA</div><div class="hub-metric-lbl">Offline</div></div>
+          <div class="hub-metric"><div class="hub-metric-val" style="color:#8b5cf6">AI</div><div class="hub-metric-lbl">Insights</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TL: Salesman -->
+    <div class="role-bubble rb-tl sl d2">
+      <div class="role-card-hub">
+        <div class="role-avatar" style="background:#fff8e8;border:2px solid #fde68a">🧑‍💼</div>
+        <div class="role-card-name">Salesman</div>
+        <div class="role-card-sub">Beat plan · Outlet visit<br>Order booking · Collections</div>
+        <span class="role-card-badge" style="background:#fff8e8;color:#f59e0b">10 Features</span>
+      </div>
+    </div>
+
+    <!-- BL: Distributor -->
+    <div class="role-bubble rb-bl sl d3">
+      <div class="role-card-hub">
+        <div class="role-avatar" style="background:#f0eeff;border:2px solid #c4b5fd">🏪</div>
+        <div class="role-card-name">Distributor</div>
+        <div class="role-card-sub">Orders · Invoice · Dispatch<br>Collections · Reports</div>
+        <span class="role-card-badge" style="background:#f0eeff;color:#8b5cf6">8 Features</span>
+      </div>
+    </div>
+
+    <!-- TR: Admin -->
+    <div class="role-bubble rb-tr sr d4">
+      <div class="role-card-hub">
+        <div class="role-avatar" style="background:#e8fdf5;border:2px solid #6ee7b7">👔</div>
+        <div class="role-card-name">Admin</div>
+        <div class="role-card-sub">Masters · Territory · Schemes<br>Approvals · Reports</div>
+        <span class="role-card-badge" style="background:#e8fdf5;color:#10b981">9 Features</span>
+      </div>
+    </div>
+
+    <!-- BR: Results -->
+    <div class="role-bubble rb-br sr d5">
+      <div class="role-card-hub">
+        <div class="role-avatar" style="background:#e8fdf5;border:2px solid #6ee7b7">📊</div>
+        <div class="role-card-name">Live Analytics</div>
+        <div class="role-card-sub">Target vs Achievement<br>Outlet Coverage · SKU AI</div>
+        <span class="role-card-badge" style="background:#e8f4ff;color:#3b82f6">Real-time</span>
+      </div>
+    </div>
+
+    <!-- Floating badges -->
+    <div class="float-badge fu d6" style="position:absolute;top:180px;left:280px;color:#10b981;border-color:#a7f3d0"><span>✓</span> Same-day orders</div>
+    <div class="float-badge fu d7" style="position:absolute;bottom:200px;left:280px;color:#ef4444;border-color:#fca5a5"><span>⚠</span> Credit block alerts</div>
+    <div class="float-badge fu d7" style="position:absolute;top:180px;right:280px;color:#0abfbc;border-color:#b2e4e4"><span>📍</span> GPS-tagged visits</div>
+    <div class="float-badge fu d8" style="position:absolute;bottom:200px;right:280px;color:#8b5cf6;border-color:#c4b5fd"><span>✦</span> AI shelf insights</div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 4: Salesman Day ═══ -->
+<div class="scene" id="s4">
+  <div class="flow-scene">
+    <div class="flow-header">
+      <div class="scene-eyebrow fu" style="color:#f59e0b">Salesman</div>
+      <div class="scene-title fu d1" style="font-size:30px;margin-bottom:0">A Complete Digital Field Day</div>
+    </div>
+    <div class="flow-steps fu d2">
+      <div class="flow-step-box">
+        <div class="flow-step-num">1</div>
+        <span class="flow-step-icon">📋</span>
+        <div class="flow-step-name">Today</div>
+        <div class="flow-step-detail">Daily KPIs · pending tasks · summary view</div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step-box">
+        <div class="flow-step-num">2</div>
+        <span class="flow-step-icon">🗺️</span>
+        <div class="flow-step-name">Start Day</div>
+        <div class="flow-step-detail">GPS route setup · beat selection</div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step-box active-step">
+        <div class="flow-step-num" style="background:#f59e0b">3</div>
+        <span class="flow-step-icon">📍</span>
+        <div class="flow-step-name">Beat Plan</div>
+        <div class="flow-step-detail">Weekly outlet schedule · route map · pin view</div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step-box">
+        <div class="flow-step-num">4</div>
+        <span class="flow-step-icon">🏬</span>
+        <div class="flow-step-name">Outlet Visit</div>
+        <div class="flow-step-detail">Check-in · credit limit · outstanding · AI shelf</div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step-box">
+        <div class="flow-step-num">5</div>
+        <span class="flow-step-icon">🛒</span>
+        <div class="flow-step-name">Order Booking</div>
+        <div class="flow-step-detail">SKU catalogue · scheme auto-apply · live cart total</div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step-box">
+        <div class="flow-step-num">6</div>
+        <span class="flow-step-icon">💰</span>
+        <div class="flow-step-name">Collections</div>
+        <div class="flow-step-detail">Cash · Cheque · UPI · running totals · digital receipt</div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-step-box">
+        <div class="flow-step-num">7</div>
+        <span class="flow-step-icon">🔚</span>
+        <div class="flow-step-name">End Day</div>
+        <div class="flow-step-detail">EOD report · auto-sync to distributor</div>
+      </div>
+    </div>
+    <div class="insight-bar fu d5">
+      <div class="insight-pill">
+        <div class="ip-icon">🎯</div>
+        <div><div class="ip-text">Target vs Achievement</div><div class="ip-sub">₹5L target · 62.5% achieved · territory-wise breakdown</div></div>
+      </div>
+      <div class="insight-pill">
+        <div class="ip-icon">🗺️</div>
+        <div><div class="ip-text">Outlet Coverage</div><div class="ip-sub">55.6% coverage · productive vs non-productive calls</div></div>
+      </div>
+      <div class="insight-pill">
+        <div class="ip-icon">✦</div>
+        <div><div class="ip-text">SKU Performance + AI</div><div class="ip-sub">Top SKUs · MoM trend · AI ordering suggestions</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 5: Distributor ═══ -->
+<div class="scene" id="s5">
+  <div class="dist-scene">
+    <div class="scene-eyebrow fu" style="color:#8b5cf6">Distributor</div>
+    <div class="scene-title fu d1" style="font-size:30px;margin-bottom:20px">From Order Inbox to Delivered — Fully Digital</div>
+    <div class="dist-pipeline fu d2">
+      <div class="dist-pipe-step">
+        <span class="flow-step-icon">📥</span>
+        <div class="flow-step-name">Order Inbox</div>
+        <div class="flow-step-detail">Pending / Approved / Invoiced real-time</div>
+      </div>
+      <div class="dist-pipe-arrow">›</div>
+      <div class="dist-pipe-step">
+        <span class="flow-step-icon">✅</span>
+        <div class="flow-step-name">Review & Approve</div>
+        <div class="flow-step-detail">Credit check · notify salesman instantly</div>
+      </div>
+      <div class="dist-pipe-arrow">›</div>
+      <div class="dist-pipe-step">
+        <span class="flow-step-icon">🧾</span>
+        <div class="flow-step-name">Invoicing</div>
+        <div class="flow-step-detail">GST auto-calc · PDF invoice · status tracking</div>
+      </div>
+      <div class="dist-pipe-arrow">›</div>
+      <div class="dist-pipe-step" style="border-color:#0abfbc">
+        <span class="flow-step-icon">🚚</span>
+        <div class="flow-step-name">Dispatch</div>
+        <div class="flow-step-detail">Packed → Dispatched → Delivered</div>
+      </div>
+      <div class="dist-pipe-arrow">›</div>
+      <div class="dist-pipe-step">
+        <span class="flow-step-icon">💳</span>
+        <div class="flow-step-name">Collections</div>
+        <div class="flow-step-detail">Cash · UPI · Cheque · outstanding tracker</div>
+      </div>
+    </div>
+    <div class="dist-bottom fu d4">
+      <div class="dist-b-card">
+        <div class="dist-b-title"><span>⚠️</span> Outstanding Collections — Ageing Buckets</div>
+        <div class="bucket-row">
+          <div class="bucket" style="background:#e8fdf5"><div class="bucket-val" style="color:#10b981">₹45K</div><div class="bucket-lbl" style="color:#10b981">0–30 Days</div></div>
+          <div class="bucket" style="background:#fff8e8"><div class="bucket-val" style="color:#f59e0b">₹28K</div><div class="bucket-lbl" style="color:#f59e0b">31–60 Days</div></div>
+          <div class="bucket" style="background:#fff1f0"><div class="bucket-val" style="color:#ef4444">₹12K</div><div class="bucket-lbl" style="color:#ef4444">61–90 Days → Credit Block</div></div>
+        </div>
+      </div>
+      <div class="dist-b-card">
+        <div class="dist-b-title"><span>📊</span> Reports — Sales Performance & Analytics</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:8px">Available across: Target vs Achievement · Outlet Coverage · SKU Performance</div>
+        <div style="display:flex;gap:8px">
+          <span class="tag" style="background:#e8fdf5;color:#10b981">Per-salesman breakdown</span>
+          <span class="tag" style="background:#e8f4ff;color:#3b82f6">Month-to-date trend</span>
+          <span class="tag" style="background:#f0eeff;color:#8b5cf6">AI SKU insight</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 6: Admin ═══ -->
+<div class="scene" id="s6">
+  <div class="admin-scene">
+    <div class="scene-eyebrow fu" style="color:#10b981">Admin</div>
+    <div class="scene-title fu d1" style="font-size:30px;margin-bottom:20px">Command Centre — 9 Features</div>
+    <div class="admin-cols fu d2">
+      <!-- Dashboard card -->
+      <div class="admin-left-card">
+        <div style="font-size:20px;font-weight:700;color:#1a2744;margin-bottom:4px">📊 Admin Dashboard</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:12px">Company-wide executive overview</div>
+        <div class="admin-kpi-grid">
+          <div class="akpi"><div class="akpi-val">₹5.0L</div><div class="akpi-lbl">Monthly Target</div></div>
+          <div class="akpi"><div class="akpi-val" style="color:#10b981">₹3.1L</div><div class="akpi-lbl">Achieved</div></div>
+          <div class="akpi"><div class="akpi-val" style="color:#f59e0b">55.6%</div><div class="akpi-lbl">Outlet Coverage</div></div>
+          <div class="akpi"><div class="akpi-val" style="color:#8b5cf6">4</div><div class="akpi-lbl">Productive Calls</div></div>
+        </div>
+        <div class="territory-bar" id="adminBars">
+          <div class="t-row"><div class="t-label"><span>Andheri</span><span>73%</span></div><div class="t-track"><div class="t-fill" style="background:#0abfbc;--w:73%"></div></div></div>
+          <div class="t-row"><div class="t-label"><span>Bandra</span><span>65%</span></div><div class="t-track"><div class="t-fill" style="background:#0abfbc;--w:65%"></div></div></div>
+          <div class="t-row"><div class="t-label"><span>Borivali</span><span>46%</span></div><div class="t-track"><div class="t-fill" style="background:#f59e0b;--w:46%"></div></div></div>
+        </div>
+      </div>
+      <!-- Feature grid -->
+      <div class="admin-right-grid">
+        <div class="admin-feat-card sl d3">
+          <div class="afc-icon">📦</div>
+          <div class="afc-text">
+            <h4>SKU Master</h4>
+            <ul class="afc-list">
+              <li>Add / edit / deactivate SKUs</li>
+              <li>MRP, GST slab, scheme price</li>
+              <li>Bulk import via CSV</li>
+            </ul>
+          </div>
+        </div>
+        <div class="admin-feat-card sr d3">
+          <div class="afc-icon">🏬</div>
+          <div class="afc-text">
+            <h4>Outlet Master</h4>
+            <ul class="afc-list">
+              <li>Full retailer database</li>
+              <li>Credit limit & payment terms</li>
+              <li>Activate / deactivate</li>
+            </ul>
+          </div>
+        </div>
+        <div class="admin-feat-card sl d4">
+          <div class="afc-icon">🗺️</div>
+          <div class="afc-text">
+            <h4>Territory & Beats</h4>
+            <ul class="afc-list">
+              <li>Create beats with outlet lists</li>
+              <li>Assign salesman to territory</li>
+              <li>Coverage gap detection</li>
+            </ul>
+          </div>
+        </div>
+        <div class="admin-feat-card sr d4">
+          <div class="afc-icon">🏷️</div>
+          <div class="afc-text">
+            <h4>Schemes & Promotions</h4>
+            <ul class="afc-list">
+              <li>Flat / % / free goods / slab</li>
+              <li>Validity & channel targeting</li>
+              <li>Stacking rules & priority</li>
+            </ul>
+          </div>
+        </div>
+        <div class="admin-feat-card fu d5" style="grid-column:span 2">
+          <div class="afc-icon">✔️</div>
+          <div class="afc-text">
+            <h4>Approvals & Overrides</h4>
+            <ul class="afc-list" style="columns:2;gap:20px">
+              <li>Credit limit override requests from field</li>
+              <li>New outlet approval queue</li>
+              <li>Scheme exception approvals</li>
+              <li>Full audit log with comment trail</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 7: Reports + AI ═══ -->
+<div class="scene" id="s7">
+  <div class="rep-scene">
+    <div class="scene-eyebrow fu" style="color:#3b82f6">Analytics</div>
+    <div class="scene-title fu d1" style="font-size:30px;margin-bottom:14px">Unified Reports — Every Role, Every Metric</div>
+    <div class="rep-tabs fu d2">
+      <div class="rep-tab active">🎯 Target vs Achievement</div>
+      <div class="rep-tab">🗺️ Outlet Coverage</div>
+      <div class="rep-tab">📦 SKU Performance</div>
+      <div class="tag" style="margin-left:auto;background:#f0eeff;color:#8b5cf6;padding:6px 14px;border-radius:20px;font-size:11px">Available for: Salesman · Distributor · Admin</div>
+    </div>
+    <div class="rep-grid fu d3">
+      <div class="rep-card">
+        <div class="rep-card-title">🎯 Target vs Achievement</div>
+        <div class="rep-bar-row"><div class="rep-bar-label"><span>Andheri</span><span>73%</span></div><div class="rep-bar-track"><div class="rep-bar-fill" id="rb1" style="background:#0abfbc;--w:73%"></div></div></div>
+        <div class="rep-bar-row"><div class="rep-bar-label"><span>Bandra</span><span>65%</span></div><div class="rep-bar-track"><div class="rep-bar-fill" id="rb2" style="background:#0abfbc;--w:65%"></div></div></div>
+        <div class="rep-bar-row"><div class="rep-bar-label"><span>Borivali</span><span>46%</span></div><div class="rep-bar-track"><div class="rep-bar-fill" id="rb3" style="background:#f59e0b;--w:46%"></div></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <div style="flex:1;background:#f0fafa;border-radius:8px;padding:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:#0abfbc">₹5.0L</div><div style="font-size:9px;color:#94a3b8">TARGET</div></div>
+          <div style="flex:1;background:#f0fafa;border-radius:8px;padding:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:#10b981">₹3.1L</div><div style="font-size:9px;color:#94a3b8">ACHIEVED</div></div>
+          <div style="flex:1;background:#f0fafa;border-radius:8px;padding:8px;text-align:center"><div style="font-size:18px;font-weight:800;color:#f59e0b">62.5%</div><div style="font-size:9px;color:#94a3b8">RATE</div></div>
+        </div>
+      </div>
+      <div class="rep-card">
+        <div class="rep-card-title">🗺️ Outlet Coverage</div>
+        <div class="stat4">
+          <div class="stat4-box"><div class="stat4-val">9</div><div class="stat4-lbl">Total</div></div>
+          <div class="stat4-box"><div class="stat4-val" style="color:#3b82f6">5</div><div class="stat4-lbl">Visited</div></div>
+          <div class="stat4-box"><div class="stat4-val" style="color:#10b981">4</div><div class="stat4-lbl">Productive</div></div>
+          <div class="stat4-box"><div class="stat4-val" style="color:#f59e0b">55.6%</div><div class="stat4-lbl">Coverage</div></div>
+        </div>
+        <div style="margin-top:12px;font-size:10px;color:#94a3b8;line-height:1.6">Beat-wise % · Productive vs non-productive ratio · Missed outlets with ageing flag · Daily coverage trend</div>
+      </div>
+      <div class="rep-card">
+        <div class="rep-card-title">📦 SKU Performance</div>
+        <div class="rep-bar-row"><div class="rep-bar-label"><span>Surf Excel 1kg</span><span>🔥 Top</span></div><div class="rep-bar-track"><div class="rep-bar-fill" id="rb4" style="background:#10b981;--w:88%"></div></div></div>
+        <div class="rep-bar-row"><div class="rep-bar-label"><span>Pond's Face Wash</span><span>↗ +12%</span></div><div class="rep-bar-track"><div class="rep-bar-fill" id="rb5" style="background:#0abfbc;--w:64%"></div></div></div>
+        <div class="rep-bar-row"><div class="rep-bar-label"><span>Vim Bar 200g</span><span>↘ -5%</span></div><div class="rep-bar-track"><div class="rep-bar-fill" id="rb6" style="background:#f59e0b;--w:41%"></div></div></div>
+        <div style="margin-top:10px;font-size:10px;color:#94a3b8">Top & bottom SKUs by revenue · Category rollup · Distribution width</div>
+      </div>
+    </div>
+    <div class="ai-strip fu d6">
+      <div class="ai-glow">✦</div>
+      <div>
+        <div class="ai-text">AI-Powered Insights Embedded Everywhere</div>
+        <div class="ai-sub">Shelf visibility scan · SKU demand signals · Ordering recommendations · Coverage gap detection</div>
+      </div>
+      <div class="ai-features">
+        <div class="ai-chip">Shelf Scan</div>
+        <div class="ai-chip">MoM Trend</div>
+        <div class="ai-chip">Demand Signal</div>
+        <div class="ai-chip">Gap Detection</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCENE 8: Impact ═══ -->
+<div class="scene" id="s8">
+  <div class="impact-scene">
+    <div class="impact-title fu">The Transformation<br><span>Field Chaos → Digital Clarity</span></div>
+    <div class="impact-sub fu d2">What changes when your FMCG team runs on SalesOps</div>
+    <div class="impact-grid">
+      <div class="impact-stat pi d2">
+        <div class="impact-val" style="color:#10b981" id="iv1">0%</div>
+        <div class="impact-lbl">Reduction in<br>missed outlet visits</div>
+      </div>
+      <div class="impact-stat pi d3">
+        <div class="impact-val" style="color:#0abfbc" id="iv2">0x</div>
+        <div class="impact-lbl">Faster order<br>processing</div>
+      </div>
+      <div class="impact-stat pi d4">
+        <div class="impact-val" style="color:#f59e0b" id="iv3">0 hrs</div>
+        <div class="impact-lbl">Saved per week on<br>manual reporting</div>
+      </div>
+      <div class="impact-stat pi d5">
+        <div class="impact-val" style="color:#8b5cf6">ZERO</div>
+        <div class="impact-lbl">WhatsApp messages<br>for beat coordination</div>
+      </div>
+    </div>
+    <div class="bottom-strip fu d8">
+      <div class="bs-item"><span>📱</span> Offline-first PWA</div>
+      <div class="bs-item"><span>📲</span> Works on ₹8K Android</div>
+      <div class="bs-item"><span>⚡</span> Same-day order processing</div>
+      <div class="bs-item"><span>🔄</span> Real-time collections sync</div>
+      <div class="bs-item"><span>✦</span> AI insights built-in</div>
+    </div>
+  </div>
+</div>
+
+<div id="ctrl">
+  <button class="btn" onclick="prevScene()">← Prev</button>
+  <button class="btn" id="playBtn" onclick="togglePlay()">▶ Play</button>
+  <button class="btn" onclick="nextScene()">Next →</button>
+  <button class="btn" onclick="recordVideo()" id="recBtn">⏺ Record</button>
+</div>
+
+<script>
+const scenes = document.querySelectorAll('.scene');
+const durations = [7000, 10000, 10000, 11000, 11000, 11000, 11000, 12000];
+const total = durations.reduce((a,b)=>a+b,0);
+let cur = 0, playing = false, timer = null;
+let recorder, chunks = [];
+
+function showScene(n) {
+  scenes.forEach(s => s.classList.remove('active'));
+  scenes[n].classList.add('active');
+  cur = n;
+  document.getElementById('scene-counter').textContent = (n+1) + ' / ' + scenes.length;
+  updateProgress();
+  onSceneEnter(n);
+}
+
+function updateProgress() {
+  const done = durations.slice(0,cur).reduce((a,b)=>a+b,0);
+  document.getElementById('progress').style.width = ((done/total)*100)+'%';
+}
+
+function onSceneEnter(n) {
+  if(n === 5) {
+    setTimeout(()=>{
+      document.querySelectorAll('#adminBars .t-fill').forEach((el,i)=>{
+        const w = el.style.getPropertyValue('--w');
+        setTimeout(()=>{ el.style.width = w; }, i * 200);
+      });
+    }, 600);
+  }
+  if(n === 6) {
+    setTimeout(()=>{
+      ['rb1','rb2','rb3','rb4','rb5','rb6'].forEach((id,i)=>{
+        const el = document.getElementById(id);
+        if(el) setTimeout(()=>{ el.style.width = el.style.getPropertyValue('--w'); }, i*180);
+      });
+    }, 700);
+  }
+  if(n === 7) {
+    setTimeout(()=>{
+      animCount('iv1', 0, 40, '%', 1200);
+      animCount('iv2', 0, 10, 'x', 1400);
+      animCount('iv3', 0, 8, ' hrs', 1600);
+    }, 1000);
+  }
+}
+
+function animCount(id, from, to, suffix, dur) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  const start = performance.now();
+  (function step(now) {
+    const t = Math.min((now-start)/dur, 1);
+    const ease = 1-(1-t)**3;
+    el.textContent = (to>=10?'+':'') + Math.round(from+(to-from)*ease) + suffix;
+    if(t < 1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+function nextScene() {
+  if(cur < scenes.length-1) showScene(cur+1);
+  else if(playing) stopPlay();
+}
+function prevScene() { if(cur>0) showScene(cur-1); }
+
+function togglePlay() { playing ? stopPlay() : startPlay(); }
+function startPlay() {
+  playing = true;
+  document.getElementById('playBtn').textContent = '⏸ Pause';
+  schedule();
+}
+function stopPlay() {
+  playing = false;
+  clearTimeout(timer);
+  document.getElementById('playBtn').textContent = '▶ Play';
+}
+function schedule() {
+  if(!playing) return;
+  timer = setTimeout(()=>{
+    if(cur < scenes.length-1) { showScene(cur+1); schedule(); }
+    else stopPlay();
+  }, durations[cur]);
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextScene();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevScene();
+  if(e.key===' '){ e.preventDefault(); togglePlay(); }
+});
+
+async function recordVideo() {
+  if(recorder && recorder.state==='recording'){ recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false});
+    chunks = [];
+    recorder = new MediaRecorder(stream, {mimeType:'video/webm;codecs=vp9'});
+    recorder.ondataavailable = e=>chunks.push(e.data);
+    recorder.onstop = ()=>{
+      const blob = new Blob(chunks,{type:'video/webm'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'salesops-video3-features.webm';
+      a.click();
+      stream.getTracks().forEach(t=>t.stop());
+      document.getElementById('recBtn').textContent = '⏺ Record';
+    };
+    recorder.start();
+    document.getElementById('recBtn').textContent = '⏹ Stop Rec';
+    showScene(0); startPlay();
+  } catch(e){ alert('Screen capture denied.'); }
+}
+
+showScene(0);
+</script>
+</body>
+</html>

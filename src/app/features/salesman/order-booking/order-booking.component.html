@@ -62,6 +62,19 @@
   <div class="cart-panel card">
     <h3 class="section-title">Cart <span class="cart-count" *ngIf="cart.length">({{ cart.length }} items)</span></h3>
 
+    <div class="alert alert-warning mb-12" *ngIf="creditBlockMessage">
+      <span class="material-icons">warning</span>
+      {{ creditBlockMessage }}
+      <div class="mt-8" style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-outline btn-sm" [routerLink]="['/salesman/collections']">
+          <span class="material-icons">payments</span> Collect Payment
+        </a>
+        <button class="btn btn-warning btn-sm" (click)="requestOverride()">
+          <span class="material-icons">gavel</span> Request Override
+        </button>
+      </div>
+    </div>
+
     <app-empty-state *ngIf="cart.length === 0" icon="shopping_cart" message="Add items from the catalogue"></app-empty-state>
 
     <ng-container *ngIf="cart.length > 0">
@@ -77,11 +90,12 @@
 
       <div class="cart-totals">
         <div class="total-row"><span>Subtotal</span><span>₹{{ subTotal | number:'1.2-2' }}</span></div>
+        <div class="total-row" *ngIf="totalDiscount > 0"><span>Scheme Discount</span><span>-₹{{ totalDiscount | number:'1.2-2' }}</span></div>
         <div class="total-row"><span>GST</span><span>₹{{ taxAmount | number:'1.2-2' }}</span></div>
         <div class="total-row grand"><span>Grand Total</span><span>₹{{ grandTotal | number:'1.2-2' }}</span></div>
       </div>
 
-      <button class="btn btn-primary btn-full" (click)="placeOrder()" [disabled]="placing">
+      <button class="btn btn-primary btn-full" (click)="placeOrder()" [disabled]="placing || !!creditBlockMessage">
         <span class="material-icons">check</span>
         {{ placing ? 'Placing Order…' : 'Place Order' }}
       </button>

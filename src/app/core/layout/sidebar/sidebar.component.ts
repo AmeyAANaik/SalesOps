@@ -27,15 +27,18 @@ export class SidebarComponent implements OnInit {
     { label: 'Settings',      icon: 'settings',         route: '/admin/settings',         roles: ['admin'] },
 
     { label: 'Order Inbox',   icon: 'inbox',            route: '/distributor/orders',     roles: ['distributor'] },
-    { label: 'Invoices',      icon: 'receipt_long',     route: '/distributor/invoices',   roles: ['distributor'] },
+    { label: 'Billing',       icon: 'receipt_long',     route: '/distributor/invoices',   roles: ['distributor'] },
     { label: 'Dispatch',      icon: 'local_shipping',   route: '/distributor/dispatch',   roles: ['distributor'] },
     { label: 'Outstanding',   icon: 'account_balance_wallet', route: '/distributor/outstanding', roles: ['distributor'] },
     { label: 'Reports',       icon: 'bar_chart',        route: '/distributor/reports',    roles: ['distributor'] },
 
     { label: 'Today',         icon: 'today',            route: '/salesman/today',         roles: ['salesman'] },
+    { label: 'Start Day',     icon: 'play_circle',      route: '/salesman/start-day',     roles: ['salesman'] },
     { label: 'Beat Plan',     icon: 'route',            route: '/salesman/beat-plan',     roles: ['salesman'] },
     { label: 'Orders',        icon: 'shopping_cart',    route: '/salesman/orders',        roles: ['salesman'] },
     { label: 'Collections',   icon: 'payments',         route: '/salesman/collections',   roles: ['salesman'] },
+    { label: 'Reports',       icon: 'bar_chart',        route: '/salesman/reports',       roles: ['salesman'] },
+    { label: 'End Day',       icon: 'flag',             route: '/salesman/end-day',       roles: ['salesman'] },
     { label: 'Profile',       icon: 'person',           route: '/salesman/profile',       roles: ['salesman'] },
   ];
 

@@ -4,6 +4,7 @@ import { CollectionsApi } from '../../../api/collections.api';
 import { OutletsApi } from '../../../api/outlets.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Collection, Outlet } from '../../../core/models';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-collections',
@@ -46,12 +47,16 @@ export class CollectionsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.outletsApi.list().subscribe(outlets => {
-      this.outlets = outlets.filter(o => o.outstandingAmount > 0);
-      this.collectionsApi.list().subscribe(cols => {
+    forkJoin({
+      outlets: this.outletsApi.list(),
+      cols: this.collectionsApi.list(),
+    }).subscribe({
+      next: ({ outlets, cols }) => {
+        this.outlets = outlets.filter(o => o.outstandingAmount > 0);
         this.collections = cols;
         this.loading = false;
-      });
+      },
+      error: () => { this.loading = false; },
     });
   }
 
@@ -61,11 +66,12 @@ export class CollectionsComponent implements OnInit {
     if (this.form.invalid) return;
     this.saving = true;
     const selectedOutlet = this.outlets.find(o => o.id === this.form.value.outletId);
+    const distributorId = this.auth.currentUser?.distributorId || 'd1';
     const col = {
       ...this.form.value,
       outletName: selectedOutlet?.name || '',
       salesmanId: this.auth.currentUser!.id,
-      distributorId: 'd1',
+      distributorId,
       collectionDate: new Date().toISOString().split('T')[0],
     };
     this.collectionsApi.create(col as any).subscribe({

@@ -17,6 +17,7 @@ export class DataTableComponent {
   @Input() rows: any[] = [];
   @Input() loading = false;
   @Input() emptyMessage = 'No data found';
+  @Input() rowClass?: (row: any) => string | string[] | Set<string> | { [klass: string]: any } | null | undefined;
   @Output() rowClick = new EventEmitter<any>();
   @Output() actionClick = new EventEmitter<{ action: string; row: any }>();
 

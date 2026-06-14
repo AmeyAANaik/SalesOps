@@ -1,0 +1,61 @@
+<app-page-header title="UI Evaluator" subtitle="FMCG flow completeness checklist (Pass/Fail/N/A + notes)">
+  <button class="btn btn-outline" (click)="reset()">
+    <span class="material-icons">restart_alt</span> Reset
+  </button>
+  <button class="btn btn-outline" (click)="exportJson()">
+    <span class="material-icons">download</span> Export
+  </button>
+  <label class="btn btn-outline file-btn" [class.disabled]="importing">
+    <span class="material-icons">upload</span> Import
+    <input type="file" accept="application/json" (change)="onImportFileSelected($event)" [disabled]="importing" />
+  </label>
+</app-page-header>
+
+<div class="card summary">
+  <div class="summary-item">
+    <div class="kpi">{{ getSummary().total }}</div>
+    <div class="label">Checks</div>
+  </div>
+  <div class="summary-item">
+    <div class="kpi good">{{ getSummary().passed }}</div>
+    <div class="label">Pass</div>
+  </div>
+  <div class="summary-item">
+    <div class="kpi bad">{{ getSummary().failed }}</div>
+    <div class="label">Fail</div>
+  </div>
+  <div class="summary-item">
+    <div class="kpi">{{ getSummary().na }}</div>
+    <div class="label">N/A</div>
+  </div>
+  <div class="summary-note">
+    Use this to capture gaps while reviewing screens/routes; export JSON to share with devs.
+  </div>
+</div>
+
+<form [formGroup]="form" class="sections">
+  <div class="card section" *ngFor="let section of sections">
+    <div class="section-header">
+      <div>
+        <h3 class="section-title">{{ section.title }}</h3>
+        <div class="section-subtitle" *ngIf="section.subtitle">{{ section.subtitle }}</div>
+      </div>
+    </div>
+
+    <div class="items">
+      <div class="item" *ngFor="let item of section.items" [formGroupName]="item.id">
+        <div class="item-left">
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-detail" *ngIf="item.detail">{{ item.detail }}</div>
+        </div>
+
+        <div class="item-right">
+          <select class="form-control status" formControlName="status">
+            <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+          </select>
+          <textarea class="form-control notes" formControlName="notes" rows="2" placeholder="Notes / what’s missing / where..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

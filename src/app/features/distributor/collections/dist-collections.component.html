@@ -1,4 +1,15 @@
-<app-page-header title="Outstanding & Collections" [subtitle]="'Total Outstanding: ₹' + (totalOutstanding | number:'1.0-0')"></app-page-header>
+<app-page-header title="Outstanding & Collections" [subtitle]="'Total Outstanding: ₹' + (totalOutstanding | number:'1.0-0')">
+  <div class="threshold-box">
+    <span class="threshold-label">Near limit alert (₹)</span>
+    <input
+      class="form-control threshold-input"
+      type="number"
+      min="0"
+      step="100"
+      [ngModel]="creditAlertThreshold"
+      (ngModelChange)="onThresholdChange($event)" />
+  </div>
+</app-page-header>
 
 <div *ngIf="loading" class="page-loading">Loading outstanding data...</div>
 
@@ -8,9 +19,11 @@
       { key: 'outletName',        label: 'Outlet' },
       { key: 'outstandingAmount', label: 'Outstanding', type: 'currency' },
       { key: 'creditLimit',       label: 'Credit Limit', type: 'currency' },
+      { key: 'remainingCredit',   label: 'Remaining', type: 'currency' },
       { key: 'agingBucket',       label: 'Ageing' }
     ]"
     [rows]="outstanding"
+    [rowClass]="rowClass"
     emptyMessage="All accounts are clear">
   </app-data-table>
 </div>

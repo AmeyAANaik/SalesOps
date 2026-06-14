@@ -18,6 +18,7 @@ const routes: Routes = [
       { path: 'salesman',    loadChildren: () => import('./features/salesman/salesman.module').then(m => m.SalesmanModule) },
       { path: 'distributor', loadChildren: () => import('./features/distributor/distributor.module').then(m => m.DistributorModule) },
       { path: 'admin',       loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
+      { path: 'tools',       loadChildren: () => import('./features/tools/tools.module').then(m => m.ToolsModule) },
     ],
   },
   { path: 'unauthorized', redirectTo: '/auth/login' },

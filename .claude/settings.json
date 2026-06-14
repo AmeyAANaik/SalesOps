@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /System/Library/Fonts/Helvetica* /Library/Fonts/Arial* 2>/dev/null | head -5 && echo \"---\" && ls /System/Library/Fonts/SF* 2>/dev/null | head -5)",
+      "Read(//Library/Fonts/**)",
+      "Bash(node presentation/scripts/record-salesman.js .video-tmp/salesman-live-raw.webm)",
+      "Bash(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 .video-tmp/salesman-live-raw.webm)",
+      "Bash(ffmpeg -y -loglevel error -i .video-tmp/salesman-live-raw.webm -vf fps=1/5,scale=640:360 -frames:v 12 .video-tmp/frame_%02d.png)",
+      "Bash(grep -n \"loadOutlets\\\\|getOutlets\\\\|outlets\\\\$\\\\|beatOutlets\\\\|outlet\" /Users/roshninaik/Projects/SalesOps/src/app/features/salesman/beat-plan/beat-plan.component.ts)",
+      "Bash(xargs ls)",
+      "Bash(node -e ' *)"
+    ]
+  }
+}

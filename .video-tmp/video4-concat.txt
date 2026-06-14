@@ -1,0 +1,7 @@
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg0.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg1.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg2.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg3.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg4.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg5.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/video4_seg6.wav'

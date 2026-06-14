@@ -7,6 +7,8 @@ import { OrderReviewComponent } from './order-review/order-review.component';
 import { InvoicingComponent } from './invoicing/invoicing.component';
 import { DispatchComponent } from './dispatch/dispatch.component';
 import { DistCollectionsComponent } from './collections/dist-collections.component';
+import { ReportsComponent } from '../analytics/reports/reports.component';
+import { AnalyticsModule } from '../analytics/analytics.module';
 
 const routes: Routes = [
   { path: 'orders',      component: OrderInboxComponent,       canActivate: [AuthGuard], data: { roles: ['distributor'] } },
@@ -14,12 +16,12 @@ const routes: Routes = [
   { path: 'invoices',    component: InvoicingComponent,        canActivate: [AuthGuard], data: { roles: ['distributor'] } },
   { path: 'dispatch',    component: DispatchComponent,         canActivate: [AuthGuard], data: { roles: ['distributor'] } },
   { path: 'outstanding', component: DistCollectionsComponent,  canActivate: [AuthGuard], data: { roles: ['distributor'] } },
-  { path: 'reports',     component: OrderInboxComponent,       canActivate: [AuthGuard], data: { roles: ['distributor'] } },
+  { path: 'reports',     component: ReportsComponent,          canActivate: [AuthGuard], data: { roles: ['distributor'] } },
   { path: '', redirectTo: 'orders', pathMatch: 'full' },
 ];
 
 @NgModule({
   declarations: [OrderInboxComponent, OrderReviewComponent, InvoicingComponent, DispatchComponent, DistCollectionsComponent],
-  imports: [SharedModule, RouterModule.forChild(routes)],
+  imports: [SharedModule, AnalyticsModule, RouterModule.forChild(routes)],
 })
 export class DistributorModule {}

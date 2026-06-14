@@ -80,3 +80,35 @@ describe('OrderBookingComponent — cart calculations', () => {
     expect(comp.cart![0].qty).toBe(1);
   });
 });
+
+describe('OrderBookingComponent — credit blocking', () => {
+  function makeComp(partial: Partial<OrderBookingComponent>): OrderBookingComponent {
+    const comp = Object.create(OrderBookingComponent.prototype) as OrderBookingComponent;
+    Object.assign(comp, partial);
+    return comp;
+  }
+
+  it('blocks when outstanding exceeds credit limit', () => {
+    const comp = makeComp({
+      outlet: { id: 'out1', name: 'X', ownerName: '', phone: '', address: '', area: '', type: 'general_trade' as any, beatId: 'b1', creditLimit: 1000, outstandingAmount: 1500, isActive: true, approvalStatus: 'approved' },
+      outstanding: null,
+    });
+    expect(comp.computeCreditBlockMessage()).toContain('Credit limit exceeded');
+  });
+
+  it('blocks when ageing bucket is overdue', () => {
+    const comp = makeComp({
+      outlet: { id: 'out1', name: 'X', ownerName: '', phone: '', address: '', area: '', type: 'general_trade' as any, beatId: 'b1', creditLimit: 20000, outstandingAmount: 5000, isActive: true, approvalStatus: 'approved' },
+      outstanding: { outletId: 'out1', outletName: 'X', outstandingAmount: 5000, creditLimit: 20000, ageingBucket: '61-90' as any },
+    });
+    expect(comp.computeCreditBlockMessage()).toContain('Overdue outstanding');
+  });
+
+  it('allows when within credit and not overdue', () => {
+    const comp = makeComp({
+      outlet: { id: 'out1', name: 'X', ownerName: '', phone: '', address: '', area: '', type: 'general_trade' as any, beatId: 'b1', creditLimit: 20000, outstandingAmount: 0, isActive: true, approvalStatus: 'approved' },
+      outstanding: null,
+    });
+    expect(comp.computeCreditBlockMessage()).toBeNull();
+  });
+});

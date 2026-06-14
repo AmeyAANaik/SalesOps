@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalesOps — FMCG Distribution Platform</title>
+  <style>
+    :root {
+      --blue: #1e40af;
+      --blue-light: #3b82f6;
+      --blue-dark: #1e3a8a;
+      --orange: #f97316;
+      --red: #ef4444;
+      --green: #22c55e;
+      --gray: #64748b;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ── Slide container ── */
+    .slides {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ── Navigation ── */
+    .nav {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 100;
+    }
+
+    .nav button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .nav button:hover { background: var(--border); }
+    .nav button:disabled { opacity: 0.3; cursor: default; }
+
+    .slide-counter {
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 60px;
+      text-align: center;
+    }
+
+    /* Dot indicators */
+    .dots {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.3s, transform 0.3s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--blue-light);
+      transform: scale(1.4);
+    }
+
+    /* ── Slide 1: Title ── */
+    #slide-1 { background: radial-gradient(ellipse at 60% 40%, #1e3a8a 0%, #0f172a 70%); }
+
+    .title-badge {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--blue-light);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+
+    .title-main {
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 16px;
+      animation: fadeUp 0.6s ease 0.4s both;
+    }
+
+    .title-main span { color: var(--orange); }
+
+    .title-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 520px;
+      text-align: center;
+      line-height: 1.6;
+      animation: fadeUp 0.6s ease 0.6s both;
+    }
+
+    .title-tagline {
+      margin-top: 32px;
+      color: var(--blue-light);
+      font-style: italic;
+      font-size: 15px;
+      animation: fadeUp 0.6s ease 0.8s both;
+    }
+
+    /* ── Slide 2: Problem Statement ── */
+    #slide-2 { background: radial-gradient(ellipse at 30% 60%, #1a0a0a 0%, #0f172a 70%); }
+
+    .slide-header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeUp 0.5s ease 0.1s both;
+    }
+
+    .slide-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .problem-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .problem-card:nth-child(1) { animation-delay: 0.2s; border-top: 3px solid var(--red); }
+    .problem-card:nth-child(2) { animation-delay: 0.35s; border-top: 3px solid var(--orange); }
+    .problem-card:nth-child(3) { animation-delay: 0.5s; border-top: 3px solid #a855f7; }
+
+    .problem-card .icon { font-size: 28px; margin-bottom: 12px; }
+    .problem-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+    .problem-card ul { list-style: none; }
+    .problem-card ul li {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 4px 0;
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.4;
+    }
+    .problem-card ul li::before {
+      content: '✗';
+      position: absolute;
+      left: 0;
+      color: var(--red);
+      font-size: 11px;
+    }
+
+    .cost-bar {
+      margin-top: 28px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 10px;
+      padding: 16px 24px;
+      max-width: 1000px;
+      width: 100%;
+      text-align: center;
+      animation: fadeUp 0.5s ease 0.65s both;
+    }
+
+    .cost-bar p {
+      font-size: 13px;
+      color: #fca5a5;
+    }
+
+    .cost-bar strong { color: var(--text); }
+
+    /* ── Slide 3: Broken Process Animation ── */
+    #slide-3 { background: radial-gradient(ellipse at 70% 30%, #1a0f00 0%, #0f172a 70%); }
+
+    .flow-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+    }
+
+    .flow-node {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      animation: fadeUp 0.4s ease both;
+      position: relative;
+    }
+
+    .flow-node:nth-child(1) { animation-delay: 0.1s; }
+    .flow-node:nth-child(3) { animation-delay: 0.25s; }
+    .flow-node:nth-child(5) { animation-delay: 0.4s; }
+    .flow-node:nth-child(7) { animation-delay: 0.55s; }
+    .flow-node:nth-child(9) { animation-delay: 0.7s; }
+
+    .node-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .node-box .node-label { font-size: 14px; font-weight: 600; }
+    .node-box .node-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .flow-arrow:nth-child(2) { animation-delay: 0.17s; }
+    .flow-arrow:nth-child(4) { animation-delay: 0.32s; }
+    .flow-arrow:nth-child(6) { animation-delay: 0.47s; }
+    .flow-arrow:nth-child(8) { animation-delay: 0.62s; }
+
+    .arrow-line {
+      width: 2px;
+      height: 20px;
+      background: var(--border);
+    }
+
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid var(--border);
+    }
+
+    .pain-badge {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .delay-badge {
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      color: #fed7aa;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* pulse animation on pain badges */
+    .pain-badge { animation: pulse-red 2s infinite 1s; }
+
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+      50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15); }
+    }
+
+    /* ── Slide 4: Solution ── */
+    #slide-4 { background: radial-gradient(ellipse at 40% 60%, #0a1f0a 0%, #0f172a 70%); }
+
+    .solution-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 960px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .solution-left { animation: fadeUp 0.5s ease 0.1s both; }
+
+    .solution-left .slide-label { color: var(--green); }
+
+    .solution-left h2 {
+      font-size: clamp(28px, 3.5vw, 42px);
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+
+    .solution-left h2 span { color: var(--green); }
+
+    .solution-left p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .pwa-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--green);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .stakeholder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.5s ease 0.3s both;
+    }
+
+    .stakeholder {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .stakeholder:hover {
+      border-color: var(--blue-light);
+      transform: translateX(4px);
+    }
+
+    .stakeholder-icon { font-size: 22px; flex-shrink: 0; }
+    .stakeholder-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .stakeholder-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* ── Slide 5: New Flow Animation ── */
+    #slide-5 {
+      background: radial-gradient(ellipse at 50% 50%, #0a1a2e 0%, #0f172a 70%);
+      flex-direction: row;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .compare-col {
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .compare-col h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-col.old h3 { color: var(--red); }
+    .compare-col.new h3 { color: var(--green); }
+
+    .compare-flow { display: flex; flex-direction: column; gap: 8px; }
+
+    .cf-node {
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .compare-col.old .cf-node {
+      background: rgba(239, 68, 68, 0.07);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .compare-col.new .cf-node {
+      background: rgba(34, 197, 94, 0.07);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .cf-connector {
+      display: flex;
+      justify-content: center;
+      color: var(--border);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .old .cf-node:nth-child(1) { animation-delay: 0.1s; }
+    .old .cf-node:nth-child(2) { animation-delay: 0.2s; }
+    .old .cf-node:nth-child(3) { animation-delay: 0.3s; }
+    .old .cf-node:nth-child(4) { animation-delay: 0.4s; }
+    .old .cf-node:nth-child(5) { animation-delay: 0.5s; }
+
+    .new .cf-node:nth-child(1) { animation-delay: 0.15s; }
+    .new .cf-node:nth-child(2) { animation-delay: 0.3s; }
+    .new .cf-node:nth-child(3) { animation-delay: 0.45s; }
+    .new .cf-node:nth-child(4) { animation-delay: 0.6s; }
+    .new .cf-node:nth-child(5) { animation-delay: 0.75s; }
+
+    .vs-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .vs-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* ── Slide 6: Features ── */
+    #slide-6 { background: radial-gradient(ellipse at 80% 20%, #0e1b3d 0%, #0f172a 70%); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      animation: fadeUp 0.4s ease both;
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: default;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue-light);
+    }
+
+    .feature-card:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card:nth-child(2) { animation-delay: 0.18s; }
+    .feature-card:nth-child(3) { animation-delay: 0.26s; }
+    .feature-card:nth-child(4) { animation-delay: 0.34s; }
+    .feature-card:nth-child(5) { animation-delay: 0.42s; }
+    .feature-card:nth-child(6) { animation-delay: 0.5s; }
+    .feature-card:nth-child(7) { animation-delay: 0.58s; }
+
+    .feature-icon { font-size: 32px; margin-bottom: 10px; }
+    .feature-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .feature-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    /* ── Slide 7: Impact ── */
+    #slide-7 { background: radial-gradient(ellipse at 30% 70%, #0a2a0a 0%, #0f172a 60%); }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 860px;
+      width: 100%;
+    }
+
+    .impact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      animation: fadeUp 0.4s ease both;
+      transition: transform 0.2s;
+    }
+
+    .impact-card:hover { transform: translateY(-3px); }
+
+    .impact-card:nth-child(1) { animation-delay: 0.1s; border-left: 3px solid var(--green); }
+    .impact-card:nth-child(2) { animation-delay: 0.2s; border-left: 3px solid var(--blue-light); }
+    .impact-card:nth-child(3) { animation-delay: 0.3s; border-left: 3px solid var(--orange); }
+    .impact-card:nth-child(4) { animation-delay: 0.4s; border-left: 3px solid #a855f7; }
+
+    .impact-stat {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--green);
+      flex-shrink: 0;
+      min-width: 80px;
+    }
+
+    .impact-card:nth-child(2) .impact-stat { color: var(--blue-light); }
+    .impact-card:nth-child(3) .impact-stat { color: var(--orange); }
+    .impact-card:nth-child(4) .impact-stat { color: #a855f7; }
+
+    .impact-label { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+    .impact-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .india-banner {
+      margin-top: 24px;
+      max-width: 860px;
+      width: 100%;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      animation: fadeUp 0.4s ease 0.55s both;
+    }
+
+    .india-banner strong { color: var(--text); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ── Keyboard hint ── */
+    .key-hint {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--border);
+      letter-spacing: 0.5px;
+      animation: fadeIn 1s ease 2s both;
+    }
+
+    /* background grid pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide { z-index: 1; }
+    .nav, .dots, .key-hint { z-index: 10; }
+
+    /* ── Video recording controls ── */
+    .record-bar {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+    }
+
+    .rec-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .rec-btn.start {
+      background: var(--red);
+      color: white;
+    }
+
+    .rec-btn.start:hover { background: #dc2626; }
+
+    .rec-btn.stop {
+      background: #374151;
+      color: white;
+    }
+
+    .rec-btn.stop:hover { background: #4b5563; }
+
+    .rec-btn.autoplay {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: var(--blue-light);
+    }
+
+    .rec-btn.autoplay:hover { background: rgba(59, 130, 246, 0.25); }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: white;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .rec-timer {
+      font-size: 13px;
+      color: #fca5a5;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      min-width: 40px;
+    }
+
+    .rec-status {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+
+    /* autoplay progress bar */
+    .autoplay-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--blue-light);
+      width: 0%;
+      transition: none;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Autoplay progress bar -->
+<div class="autoplay-bar" id="autoplayBar"></div>
+
+<!-- Record controls -->
+<div class="record-bar" id="recordBar">
+  <span class="rec-status" id="recStatus">Ready to record</span>
+  <button class="rec-btn autoplay" id="autoplayBtn" onclick="toggleAutoplay()">▶ Auto-play</button>
+  <button class="rec-btn start" id="recStartBtn" onclick="startRecording()">⏺ Record Video</button>
+  <span class="rec-timer" id="recTimer" style="display:none"></span>
+  <button class="rec-btn stop" id="recStopBtn" onclick="stopRecording()" style="display:none">⏹ Stop & Save</button>
+</div>
+
+<div class="dots" id="dots"></div>
+
+<div class="slides">
+
+  <!-- ── Slide 1: Title ── -->
+  <div class="slide active" id="slide-1">
+    <div class="title-badge">FMCG Distribution Management</div>
+    <div class="title-main">Sales<span>Ops</span></div>
+    <div class="title-sub">Intelligent field sales management connecting salesmen, distributors, and brand HQ — in real time.</div>
+    <div class="title-tagline">"From chaos in the field to clarity at the dashboard."</div>
+  </div>
+
+  <!-- ── Slide 2: Problem Statement ── -->
+  <div class="slide" id="slide-2">
+    <div class="slide-header">
+      <div class="slide-label">The Problem</div>
+      <div class="slide-title">FMCG Field Sales Is Broken</div>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">🧑‍💼</div>
+        <h3>For Salesmen</h3>
+        <ul>
+          <li>Beat plans on paper / WhatsApp</li>
+          <li>No outlet visit tracking</li>
+          <li>Orders via phone calls → errors</li>
+          <li>Collections in physical ledgers</li>
+        </ul>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🏭</div>
+        <h3>For Distributors</h3>
+        <ul>
+          <li>No real-time secondary sales view</li>
+          <li>Cannot track retailer outstanding</li>
+          <li>Schemes reach them late / wrong</li>
+          <li>Invoice reconciliation is manual</li>
+        </ul>
+      </div>
+      <div class="problem-card">
+        <div class="icon">📊</div>
+        <h3>For Brand / Admin</h3>
+        <ul>
+          <li>Zero beat coverage visibility</li>
+          <li>Reports compiled in Excel, weekly</li>
+          <li>Cannot identify inactive outlets</li>
+          <li>Cannot scale without more headcount</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cost-bar">
+      <p>Result: <strong>Lost revenue</strong> from missed outlets · <strong>Cash flow issues</strong> from untracked collections · <strong>Distributor conflicts</strong> from mismatched invoices</p>
+    </div>
+  </div>
+
+  <!-- ── Slide 3: Broken Process ── -->
+  <div class="slide" id="slide-3">
+    <div class="slide-header">
+      <div class="slide-label">The Broken Process</div>
+      <div class="slide-title">How It Works Today (and Why It Fails)</div>
+    </div>
+    <div class="flow-container">
+      <div class="flow-node">
+        <div class="node-box"><div class="node-label">🏢 Brand HQ</div><div class="node-sub">Creates Excel beat plan</div></div>
+        <div class="pain-badge">📄 Excel / WhatsApp</div>
+      </div>
+      <div class="flow-arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+      <div class="flow-node">
+        <div class="node-box"><div class="node-label">🏭 Distributor</div><div class="node-sub">Receives plan via WhatsApp</div></div>
+        <div class="delay-badge">⏱ 1–2 day delay</div>
+      </div>
+      <div class="flow-arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+      <div class="flow-node">
+        <div class="node-box"><div class="node-label">🧑‍💼 Salesman</div><div class="node-sub">Visits outlets (no tracking)</div></div>
+        <div class="pain-badge">❌ No accountability</div>
+      </div>
+      <div class="flow-arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+      <div class="flow-node">
+        <div class="node-box"><div class="node-label">🏪 Retailer / Outlet</div><div class="node-sub">Orders via phone · Cash collected</div></div>
+        <div class="pain-badge">📞 Errors in order taking</div>
+      </div>
+      <div class="flow-arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+      <div class="flow-node">
+        <div class="node-box" style="border-color: var(--red)"><div class="node-label">📋 Manual Entry</div><div class="node-sub">Tally / Excel EOD</div></div>
+        <div class="delay-badge">⏱ Reports reach HQ in 3–5 days</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Slide 4: Solution ── -->
+  <div class="slide" id="slide-4">
+    <div class="solution-layout">
+      <div class="solution-left">
+        <div class="slide-label">The Solution</div>
+        <h2>One Platform.<br><span>Every Stakeholder.</span><br>Real-Time.</h2>
+        <p>SalesOps is a Progressive Web App connecting the entire FMCG distribution chain — from brand HQ to the salesman's last-mile visit.</p>
+        <div class="pwa-badge">
+          <span>📱</span>
+          <span>PWA · Offline-first · No app store needed</span>
+        </div>
+      </div>
+      <div class="stakeholder-list">
+        <div class="stakeholder">
+          <div class="stakeholder-icon">🧑‍💼</div>
+          <div>
+            <div class="stakeholder-name">Salesman App</div>
+            <div class="stakeholder-desc">Digital beat plan, GPS outlet check-in, order booking, collection recording</div>
+          </div>
+        </div>
+        <div class="stakeholder">
+          <div class="stakeholder-icon">🏭</div>
+          <div>
+            <div class="stakeholder-name">Distributor Dashboard</div>
+            <div class="stakeholder-desc">Live secondary sales, outstanding tracking, scheme management, invoice reconciliation</div>
+          </div>
+        </div>
+        <div class="stakeholder">
+          <div class="stakeholder-icon">📊</div>
+          <div>
+            <div class="stakeholder-name">Admin / Brand HQ</div>
+            <div class="stakeholder-desc">Territory management, beat creation, salesman performance, automated reports</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Slide 5: Before vs After ── -->
+  <div class="slide" id="slide-5">
+    <div class="slide-header" style="margin-bottom:28px">
+      <div class="slide-label" style="color: var(--blue-light)">Before vs. After</div>
+      <div class="slide-title">The SalesOps Transformation</div>
+    </div>
+    <div style="display:flex; gap:40px; align-items:flex-start; width:100%; max-width:900px; justify-content:center">
+      <div class="compare-col old">
+        <h3>❌ Before SalesOps</h3>
+        <div class="compare-flow">
+          <div class="cf-node">📄 Excel beat plan → WhatsApp</div>
+          <div class="cf-connector">↓</div>
+          <div class="cf-node">📞 Phone call order booking</div>
+          <div class="cf-connector">↓</div>
+          <div class="cf-node">🚶 Outlet visits — no check</div>
+          <div class="cf-connector">↓</div>
+          <div class="cf-node">💰 Cash → physical receipt</div>
+          <div class="cf-connector">↓</div>
+          <div class="cf-node">🗂 Manual entry, 3–5 days to HQ</div>
+        </div>
+      </div>
+      <div class="vs-divider">
+        <div class="vs-circle">VS</div>
+      </div>
+      <div class="compare-col new">
+        <h3>✅ After SalesOps</h3>
+        <div class="compare-flow">
+          <div class="cf-node">📱 Digital beat plan, auto-assigned</div>
+          <div class="cf-connector" style="color:#334155">↓</div>
+          <div class="cf-node">🛒 Digital order with scheme auto-apply</div>
+          <div class="cf-connector" style="color:#334155">↓</div>
+          <div class="cf-node">📍 GPS-tagged outlet check-in/out</div>
+          <div class="cf-connector" style="color:#334155">↓</div>
+          <div class="cf-node">🧾 Digital collection, instant reconcile</div>
+          <div class="cf-connector" style="color:#334155">↓</div>
+          <div class="cf-node">⚡ Real-time dashboard — always live</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Slide 6: Features ── -->
+  <div class="slide" id="slide-6">
+    <div class="slide-header">
+      <div class="slide-label" style="color: var(--blue-light)">Platform Capabilities</div>
+      <div class="slide-title">Built for Every Role in the Chain</div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🗺️</div>
+        <div class="feature-name">Beat Plan</div>
+        <div class="feature-desc">Digital weekly schedule with route view & assignment</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📍</div>
+        <div class="feature-name">Outlet Visit</div>
+        <div class="feature-desc">GPS check-in, outlet profile, visit history</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛒</div>
+        <div class="feature-name">Order Booking</div>
+        <div class="feature-desc">SKU-level orders, scheme auto-apply, invoice generation</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <div class="feature-name">Collections</div>
+        <div class="feature-desc">Digital collection entry, outstanding tracking</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏭</div>
+        <div class="feature-name">Distributor View</div>
+        <div class="feature-desc">Secondary sales dashboard, invoice reconciliation</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🗂️</div>
+        <div class="feature-name">Territory Mgmt</div>
+        <div class="feature-desc">Beat creation, geo-mapping, salesman assignment</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <div class="feature-name">Analytics</div>
+        <div class="feature-desc">Daily/weekly/monthly reports, trend charts, KPIs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Slide 7: Impact ── -->
+  <div class="slide" id="slide-7">
+    <div class="slide-header">
+      <div class="slide-label" style="color: var(--green)">Outcomes</div>
+      <div class="slide-title">The Impact of SalesOps</div>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="impact-stat">30–40%</div>
+        <div>
+          <div class="impact-label">Fewer missed outlet visits</div>
+          <div class="impact-sub">Digital check-in creates accountability and coverage visibility</div>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-stat">Same<br>Day</div>
+        <div>
+          <div class="impact-label">Order processing speed</div>
+          <div class="impact-sub">vs. next-day or later with manual entry + phone calls</div>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-stat">Real<br>Time</div>
+        <div>
+          <div class="impact-label">Collections reconciliation</div>
+          <div class="impact-sub">Improved cash flow, fewer distributor conflicts</div>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-stat">5–10h</div>
+        <div>
+          <div class="impact-label">Saved per manager per week</div>
+          <div class="impact-sub">Automated reports replace manual Excel compilation</div>
+        </div>
+      </div>
+    </div>
+    <div class="india-banner">
+      🇮🇳 <strong>Built for India's field reality</strong> — Offline-first PWA, works on ₹8,000 Android phones, syncs when connectivity returns
+    </div>
+  </div>
+
+</div><!-- /slides -->
+
+<div class="key-hint">← → arrow keys to navigate</div>
+
+<div class="nav">
+  <button id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+  <span class="slide-counter" id="counter">1 / 7</span>
+  <button id="nextBtn" onclick="navigate(1)">Next →</button>
+</div>
+
+<script>
+  const totalSlides = 7;
+  let current = 0;
+  let isAnimating = false;
+
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  // Build dots
+  for (let i = 0; i < totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  }
+
+  function updateUI() {
+    counter.textContent = `${current + 1} / ${totalSlides}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === totalSlides - 1;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  function goTo(index) {
+    if (isAnimating || index === current) return;
+    isAnimating = true;
+
+    const dir = index > current ? 1 : -1;
+    const outgoing = slides[current];
+    const incoming = slides[index];
+
+    outgoing.classList.add('exit');
+    outgoing.classList.remove('active');
+
+    // Reset incoming position
+    incoming.style.transform = `translateX(${dir * 60}px)`;
+    incoming.style.opacity = '0';
+    incoming.style.transition = 'none';
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        incoming.style.transition = '';
+        incoming.classList.add('active');
+        current = index;
+        updateUI();
+
+        setTimeout(() => {
+          outgoing.classList.remove('exit');
+          incoming.style.transform = '';
+          incoming.style.opacity = '';
+          isAnimating = false;
+        }, 500);
+      });
+    });
+  }
+
+  function navigate(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < totalSlides) goTo(next);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  updateUI();
+
+  // ── Video Recording ──────────────────────────────────────────────
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let timerInterval = null;
+  let recSeconds = 0;
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    return m + ':' + sec;
+  }
+
+  async function startRecording() {
+    try {
+      // Capture the entire browser tab/screen
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30, width: screen.width, height: screen.height },
+        audio: false,
+        preferCurrentTab: true
+      });
+
+      recordedChunks = [];
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5_000_000 });
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(recordedChunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'salesops-presentation.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+        setRecordingUI(false);
+        document.getElementById('recStatus').textContent = 'Saved! Check downloads.';
+      };
+
+      stream.getVideoTracks()[0].onended = () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') stopRecording();
+      };
+
+      mediaRecorder.start(1000);
+      setRecordingUI(true);
+      recSeconds = 0;
+      timerInterval = setInterval(() => {
+        recSeconds++;
+        document.getElementById('recTimer').textContent = formatTime(recSeconds);
+      }, 1000);
+
+    } catch (err) {
+      if (err.name !== 'NotAllowedError') {
+        alert('Recording failed: ' + err.message);
+      }
+    }
+  }
+
+  function stopRecording() {
+    if (timerInterval) clearInterval(timerInterval);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+  }
+
+  function setRecordingUI(recording) {
+    document.getElementById('recStartBtn').style.display = recording ? 'none' : '';
+    document.getElementById('recStopBtn').style.display = recording ? '' : 'none';
+    document.getElementById('recTimer').style.display = recording ? '' : 'none';
+    document.getElementById('autoplayBtn').style.display = recording ? 'none' : '';
+    document.getElementById('recStatus').textContent = recording ? '🔴 Recording...' : 'Ready to record';
+  }
+
+  // ── Auto-play (cycles through slides automatically) ───────────────
+  let autoplayActive = false;
+  let autoplayTimer = null;
+  const SLIDE_DURATION = 5000; // ms per slide
+
+  function toggleAutoplay() {
+    if (autoplayActive) {
+      stopAutoplay();
+    } else {
+      startAutoplay();
+    }
+  }
+
+  function startAutoplay() {
+    autoplayActive = true;
+    document.getElementById('autoplayBtn').textContent = '⏹ Stop Auto-play';
+    document.getElementById('autoplayBtn').style.background = 'rgba(249,115,22,0.15)';
+    document.getElementById('autoplayBtn').style.borderColor = 'rgba(249,115,22,0.4)';
+    document.getElementById('autoplayBtn').style.color = '#fed7aa';
+    document.getElementById('recStatus').textContent = '▶ Auto-playing slides…';
+
+    const bar = document.getElementById('autoplayBar');
+    bar.style.display = 'block';
+
+    goTo(0);
+    scheduleNextSlide();
+  }
+
+  function scheduleNextSlide() {
+    if (!autoplayActive) return;
+    const bar = document.getElementById('autoplayBar');
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        bar.style.transition = `width ${SLIDE_DURATION}ms linear`;
+        bar.style.width = '100%';
+      });
+    });
+
+    autoplayTimer = setTimeout(() => {
+      if (!autoplayActive) return;
+      if (current < totalSlides - 1) {
+        navigate(1);
+        scheduleNextSlide();
+      } else {
+        stopAutoplay();
+        document.getElementById('recStatus').textContent = 'Auto-play complete';
+      }
+    }, SLIDE_DURATION);
+  }
+
+  function stopAutoplay() {
+    autoplayActive = false;
+    if (autoplayTimer) clearTimeout(autoplayTimer);
+    const bar = document.getElementById('autoplayBar');
+    bar.style.display = 'none';
+    bar.style.width = '0%';
+    document.getElementById('autoplayBtn').textContent = '▶ Auto-play';
+    document.getElementById('autoplayBtn').style.cssText = '';
+    document.getElementById('autoplayBtn').className = 'rec-btn autoplay';
+    document.getElementById('recStatus').textContent = 'Ready to record';
+  }
+</script>
+</body>
+</html>

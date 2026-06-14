@@ -1,0 +1,6 @@
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/v1_s0.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/v1_s1.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/v1_s2.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/v1_s3.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/v1_s4.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/v1_s5.wav'

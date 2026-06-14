@@ -1,9 +1,0 @@
-.tabs-bar { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
-.tab-btn { padding: 10px 20px; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; &.active { color: var(--primary); border-bottom-color: var(--primary); } }
-.report-section { }
-.territory-row { display: grid; grid-template-columns: 100px 1fr 48px 80px; align-items: center; gap: 12px; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border-color); &:last-child { border: none; } }
-.territory-name { font-weight: 500; }
-.territory-bar-wrapper { background: var(--border-color); border-radius: 4px; height: 8px; overflow: hidden; }
-.territory-bar { height: 100%; background: var(--primary); border-radius: 4px; max-width: 100%; }
-.territory-pct { font-weight: 600; color: var(--primary); text-align: right; }
-.territory-val { font-size: 11px; color: var(--text-muted); }

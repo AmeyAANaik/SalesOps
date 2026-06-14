@@ -1,8 +1,54 @@
 <app-page-header title="Territory / Beat Config" subtitle="Assign beats and outlets to salesmen">
-  <button class="btn btn-primary" (click)="showForm = !showForm"><span class="material-icons">add</span> New Beat</button>
+  <button class="btn btn-primary" (click)="openAdd()"><span class="material-icons">add</span> New Beat</button>
 </app-page-header>
 
 <div *ngIf="loading" class="page-loading">Loading territory data...</div>
+
+<!-- Add/Edit Form -->
+<div class="card beat-form" *ngIf="!loading && showForm">
+  <h3 class="section-title">{{ editingBeat ? 'Edit Beat' : 'New Beat' }}</h3>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="grid-3">
+      <div class="form-group" style="grid-column: span 2">
+        <label class="form-label">Beat Name *</label>
+        <input class="form-control" formControlName="name" placeholder="Andheri West Beat" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Area *</label>
+        <input class="form-control" formControlName="area" placeholder="Andheri West" />
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label">Salesman *</label>
+        <select class="form-control" formControlName="salesmanId">
+          <option *ngFor="let s of salesmen" [value]="s.id">{{ s.name }}</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label class="form-label">Outlets</label>
+        <input class="form-control" [(ngModel)]="outletSearch" [ngModelOptions]="{standalone:true}" placeholder="Search outlet or area…" />
+      </div>
+    </div>
+
+    <div class="outlet-picker">
+      <label class="outlet-row" *ngFor="let o of filteredOutlets()">
+        <input type="checkbox" [checked]="isOutletSelected(o.id)" (change)="toggleOutlet(o.id, $any($event.target).checked)" />
+        <span class="outlet-name">{{ o.name }}</span>
+        <span class="outlet-meta">{{ o.area }} · {{ o.type | titlecase }}</span>
+      </label>
+      <div class="outlet-empty" *ngIf="filteredOutlets().length === 0">No outlets match your search.</div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="showForm=false">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">
+        {{ saving ? 'Saving…' : (editingBeat ? 'Update Beat' : 'Create Beat') }}
+      </button>
+    </div>
+  </form>
+</div>
 
 <div class="beats-grid" *ngIf="!loading">
   <div *ngFor="let beat of beats" class="beat-card card">
@@ -24,7 +70,7 @@
     </div>
     <div class="beat-footer">
       <span>{{ beat.outletIds.length }} outlets</span>
-      <button class="btn btn-outline btn-sm">Edit</button>
+      <button class="btn btn-outline btn-sm" (click)="openEdit(beat)">Edit</button>
     </div>
   </div>
 </div>

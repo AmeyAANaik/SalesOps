@@ -1,0 +1,2 @@
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/_seg_padded.wav'
+file '/Users/roshninaik/Projects/SalesOps/.video-tmp/_seg_padded.wav'

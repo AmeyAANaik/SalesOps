@@ -8,7 +8,8 @@ import { OutletMasterComponent } from './masters/outlet/outlet-master.component'
 import { TerritoryComponent } from './territory/territory.component';
 import { SchemesAdminComponent } from './schemes/schemes-admin.component';
 import { ApprovalsComponent } from './approvals/approvals.component';
-import { ReportsComponent } from './reports/reports.component';
+import { ReportsComponent } from '../analytics/reports/reports.component';
+import { AnalyticsModule } from '../analytics/analytics.module';
 
 const routes: Routes = [
   { path: 'dashboard',   component: AdminDashboardComponent, canActivate: [AuthGuard], data: { roles: ['admin'] } },
@@ -26,8 +27,8 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     AdminDashboardComponent, SkuMasterComponent, OutletMasterComponent,
-    TerritoryComponent, SchemesAdminComponent, ApprovalsComponent, ReportsComponent,
+    TerritoryComponent, SchemesAdminComponent, ApprovalsComponent,
   ],
-  imports: [SharedModule, RouterModule.forChild(routes)],
+  imports: [SharedModule, AnalyticsModule, RouterModule.forChild(routes)],
 })
 export class AdminModule {}

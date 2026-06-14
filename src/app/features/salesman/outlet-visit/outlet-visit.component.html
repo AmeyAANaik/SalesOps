@@ -31,6 +31,13 @@
           </div>
         </div>
       </div>
+      <div class="info-item" *ngIf="outstanding">
+        <span class="material-icons">schedule</span>
+        <div>
+          <div class="info-label">Ageing</div>
+          <div class="info-value">{{ outstanding.ageingBucket }}</div>
+        </div>
+      </div>
     </div>
 
     <!-- Check-in Banner -->
@@ -39,9 +46,13 @@
         <span class="material-icons">location_on</span>
         <span>Check in to start visit</span>
       </div>
-      <button class="btn btn-primary btn-sm" (click)="checkIn()">
+      <button class="btn btn-primary btn-sm" (click)="checkIn()" [disabled]="checkInLoading">
         <span class="material-icons">login</span> Check In
       </button>
+    </div>
+    <div class="alert alert-danger mt-8" *ngIf="geoError">
+      <span class="material-icons">gps_off</span> {{ geoError }}
+      <button class="btn btn-outline btn-sm ml-8" type="button" (click)="checkIn()" [disabled]="checkInLoading">Retry</button>
     </div>
     <div class="alert alert-success mt-8" *ngIf="checkedIn">
       <span class="material-icons">check_circle</span> Checked in at {{ checkInTime }} (19.1136° N, 72.8697° E)
@@ -50,9 +61,10 @@
 
   <!-- Tabs -->
   <div class="tabs-bar">
-    <button class="tab-btn" [class.active]="activeTab==='outstanding'" (click)="activeTab='outstanding'">Outstanding</button>
-    <button class="tab-btn" [class.active]="activeTab==='last_orders'" (click)="activeTab='last_orders'">Last Orders</button>
-    <button class="tab-btn" [class.active]="activeTab==='shelf'" (click)="activeTab='shelf'">Shelf / Market</button>
+    <button class="tab-btn" [class.active]="activeTab==='outstanding'" (click)="setTab('outstanding')">Outstanding</button>
+    <button class="tab-btn" [class.active]="activeTab==='last_orders'" (click)="setTab('last_orders')">Last Orders</button>
+    <button class="tab-btn" [class.active]="activeTab==='insights'" (click)="setTab('insights')">Insights</button>
+    <button class="tab-btn" [class.active]="activeTab==='shelf'" (click)="setTab('shelf')">Shelf / Market</button>
   </div>
 
   <!-- Outstanding Tab -->
@@ -63,11 +75,18 @@
           <div class="os-label">Total Outstanding</div>
           <div class="os-amount">₹{{ outlet.outstandingAmount | number:'1.2-2' }}</div>
         </div>
-        <div class="aging-bucket bucket-0-30">0–30 days</div>
+        <div class="aging-bucket" [ngClass]="(outstanding?.ageingBucket || '0-30') === '0-30' ? 'bucket-0-30' : 'bucket-61-90'">
+          {{ outstanding?.ageingBucket || '0-30' }}
+        </div>
       </div>
       <div class="alert alert-warning">
         <span class="material-icons">info</span>
-        Collect payment before placing new orders to avoid credit block.
+        <ng-container *ngIf="outlet.outstandingAmount > outlet.creditLimit; else overdueWarn">
+          Credit limit exceeded. Collect payment before placing new orders.
+        </ng-container>
+        <ng-template #overdueWarn>
+          Collect payment before placing new orders to avoid credit block.
+        </ng-template>
       </div>
     </ng-container>
     <ng-template #noOutstanding>
@@ -94,6 +113,92 @@
     </ng-template>
   </div>
 
+  <!-- Insights Tab -->
+  <div class="card tab-content" *ngIf="activeTab==='insights'">
+    <div *ngIf="insightsLoading" class="page-loading">Loading insights…</div>
+    <div *ngIf="!insightsLoading && insightsError" class="alert alert-danger">
+      <span class="material-icons">error</span> {{ insightsError }}
+    </div>
+
+    <ng-container *ngIf="!insightsLoading && analyticsSummary">
+      <div class="insights-grid">
+        <div class="insight-kpi">
+          <div class="kpi-label">Last Purchase</div>
+          <div class="kpi-value">{{ analyticsSummary.lastPurchaseDate ? (analyticsSummary.lastPurchaseDate | date:'dd MMM yyyy') : '—' }}</div>
+        </div>
+        <div class="insight-kpi">
+          <div class="kpi-label">Avg Order Value</div>
+          <div class="kpi-value">₹{{ analyticsSummary.avgOrderValue | number:'1.0-0' }}</div>
+        </div>
+        <div class="insight-kpi">
+          <div class="kpi-label">Purchase Frequency</div>
+          <div class="kpi-value">{{ analyticsSummary.purchaseFrequencyDays ? (analyticsSummary.purchaseFrequencyDays + ' days') : '—' }}</div>
+        </div>
+      </div>
+
+      <div class="card insights-card">
+        <h3 class="section-title">Sales Trend ({{ analyticsSummary.windowDays }} days)</h3>
+        <div class="trend-wrap" *ngIf="analyticsSummary.trend.length; else noTrend">
+          <canvas #trendCanvas></canvas>
+        </div>
+        <ng-template #noTrend>
+          <app-empty-state icon="show_chart" message="No sales history for this window"></app-empty-state>
+        </ng-template>
+      </div>
+
+      <div class="card insights-card">
+        <h3 class="section-title">Top SKUs</h3>
+        <ng-container *ngIf="analyticsSummary.topSkus.length; else noTopSkus">
+          <table class="top-skus">
+            <thead><tr><th>SKU</th><th class="num">Qty</th><th class="num">Value</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let s of analyticsSummary.topSkus">
+                <td>{{ s.skuName }}</td>
+                <td class="num">{{ s.totalQty }}</td>
+                <td class="num">₹{{ s.totalValue | number:'1.0-0' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </ng-container>
+        <ng-template #noTopSkus>
+          <app-empty-state icon="inventory_2" message="No SKU history yet"></app-empty-state>
+        </ng-template>
+      </div>
+
+      <div class="card insights-card">
+        <div class="recs-header">
+          <h3 class="section-title" style="margin:0">Smart Recommendations</h3>
+          <label class="recs-toggle">
+            <input type="checkbox" [checked]="prefs?.recommendationsEnabled" (change)="toggleRecommendations()" />
+            <span>Enable</span>
+          </label>
+        </div>
+
+        <div class="alert alert-info" *ngIf="prefs && !prefs.recommendationsEnabled">
+          <span class="material-icons">info</span> Enable to see suggested SKUs based on this outlet’s buying pattern.
+        </div>
+
+        <div *ngIf="prefs?.recommendationsEnabled">
+          <div *ngIf="recommendationsLoading" class="page-loading">Loading recommendations…</div>
+          <ng-container *ngIf="!recommendationsLoading">
+            <ng-container *ngIf="recommendations.length; else noRecs">
+              <div class="rec-row" *ngFor="let r of recommendations">
+                <div>
+                  <div class="rec-title">{{ r.skuName }}</div>
+                  <div class="rec-reason">{{ r.reason }}</div>
+                </div>
+                <div class="rec-confidence">{{ (r.confidence * 100) | number:'1.0-0' }}%</div>
+              </div>
+            </ng-container>
+            <ng-template #noRecs>
+              <app-empty-state icon="lightbulb" message="No recommendations available yet"></app-empty-state>
+            </ng-template>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
   <!-- Shelf / Market Tab -->
   <div class="card tab-content" *ngIf="activeTab==='shelf'">
     <div class="form-group">
@@ -110,14 +215,60 @@
     </div>
     <div class="form-group">
       <label class="form-label">Photo <span style="color:var(--text-muted)">(placeholder)</span></label>
-      <div class="photo-placeholder">
+      <input
+        #shelfPhotoInput
+        type="file"
+        accept="image/*"
+        capture="environment"
+        class="hidden-file-input"
+        (change)="onShelfPhotoSelected($event)" />
+
+      <div class="photo-placeholder" *ngIf="!shelfPhotoDataUrl" (click)="triggerShelfPhotoPicker(shelfPhotoInput)" role="button" tabindex="0">
         <span class="material-icons">camera_alt</span>
         <span>Tap to capture shelf photo</span>
+      </div>
+      <div class="photo-preview" *ngIf="shelfPhotoDataUrl">
+        <img [src]="shelfPhotoDataUrl" alt="Shelf photo preview" />
+        <div class="photo-actions">
+          <button class="btn btn-outline btn-sm" type="button" (click)="triggerShelfPhotoPicker(shelfPhotoInput)">
+            <span class="material-icons">photo_camera</span> Retake
+          </button>
+          <button class="btn btn-outline btn-sm" type="button" (click)="clearShelfPhoto()">
+            <span class="material-icons">delete</span> Remove
+          </button>
+        </div>
       </div>
     </div>
     <div class="form-group">
       <label class="form-label">Remarks</label>
-      <textarea class="form-control" rows="2"></textarea>
+      <textarea class="form-control" rows="3" [(ngModel)]="shelfRemarks" placeholder="Type quick notes…"></textarea>
+      <div class="ai-row">
+        <button
+          class="btn btn-outline btn-sm voice-btn"
+          type="button"
+          (click)="toggleSpeechToText('shelf')"
+          [class.listening]="listeningTarget === 'shelf'">
+          <span class="material-icons">{{ listeningTarget === 'shelf' ? 'stop_circle' : 'mic' }}</span>
+          {{ listeningTarget === 'shelf' ? 'Stop' : 'Voice' }}
+        </button>
+        <button class="btn btn-outline btn-sm" type="button" (click)="generateAiNotes('shelf')">
+          <span class="material-icons">auto_awesome</span> AI Notes
+        </button>
+      </div>
+      <div class="alert alert-warning mt-8" *ngIf="speechError && listeningTarget === null">
+        <span class="material-icons">info</span> {{ speechError }}
+      </div>
+    </div>
+
+    <div class="card ai-suggestion" *ngIf="aiSuggestion?.target === 'shelf'">
+      <div class="ai-title">
+        <span class="material-icons">auto_awesome</span> Suggested note (mock)
+      </div>
+      <pre class="ai-text">{{ aiSuggestion?.text }}</pre>
+      <div class="ai-actions">
+        <button class="btn btn-primary btn-sm" type="button" (click)="applyAiNotes()">Apply</button>
+        <button class="btn btn-outline btn-sm" type="button" (click)="clearAiSuggestion()">Close</button>
+      </div>
     </div>
   </div>
 
@@ -138,6 +289,39 @@
         {{ r.label }}
       </label>
     </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-control" rows="3" [(ngModel)]="noOrderNotes" placeholder="Type quick notes…"></textarea>
+      <div class="ai-row">
+        <button
+          class="btn btn-outline btn-sm voice-btn"
+          type="button"
+          (click)="toggleSpeechToText('noOrder')"
+          [class.listening]="listeningTarget === 'noOrder'">
+          <span class="material-icons">{{ listeningTarget === 'noOrder' ? 'stop_circle' : 'mic' }}</span>
+          {{ listeningTarget === 'noOrder' ? 'Stop' : 'Voice' }}
+        </button>
+        <button class="btn btn-outline btn-sm" type="button" (click)="generateAiNotes('noOrder')">
+          <span class="material-icons">auto_awesome</span> AI Notes
+        </button>
+      </div>
+      <div class="alert alert-warning mt-8" *ngIf="speechError && listeningTarget === null">
+        <span class="material-icons">info</span> {{ speechError }}
+      </div>
+    </div>
+
+    <div class="card ai-suggestion" *ngIf="aiSuggestion?.target === 'noOrder'">
+      <div class="ai-title">
+        <span class="material-icons">auto_awesome</span> Suggested note (mock)
+      </div>
+      <pre class="ai-text">{{ aiSuggestion?.text }}</pre>
+      <div class="ai-actions">
+        <button class="btn btn-primary btn-sm" type="button" (click)="applyAiNotes()">Apply</button>
+        <button class="btn btn-outline btn-sm" type="button" (click)="clearAiSuggestion()">Close</button>
+      </div>
+    </div>
+
     <div class="form-actions">
       <button class="btn btn-outline" (click)="showNoOrderForm = false">Cancel</button>
       <button class="btn btn-warning" (click)="submitNoOrder()" [disabled]="!noOrderReason">Submit & Next</button>

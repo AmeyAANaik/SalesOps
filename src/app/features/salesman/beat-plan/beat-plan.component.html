@@ -2,7 +2,94 @@
   <button class="btn btn-outline btn-sm" [routerLink]="['/salesman/today']">
     <span class="material-icons">arrow_back</span> Back
   </button>
+  <button class="btn btn-primary btn-sm" [routerLink]="['/salesman/start-day']" *ngIf="dayPlan?.status === 'not_started'">
+    <span class="material-icons">play_arrow</span> Start Day
+  </button>
 </app-page-header>
+
+<div class="alert alert-warning mt-16" *ngIf="dayPlan?.status === 'not_started'">
+  <span class="material-icons" style="vertical-align:middle;margin-right:6px">info</span>
+  Day not started. Start Day to enable outlet visits and order booking.
+</div>
+
+<!-- Map + Navigation -->
+<div class="card map-card" *ngIf="!loading">
+  <div class="map-header">
+    <div class="map-left">
+      <div class="map-title">Map</div>
+      <div class="map-sub">Your location + outlets (recommended navigation)</div>
+    </div>
+    <div class="map-actions">
+      <select class="form-control map-select" [ngModel]="selectedBeatId" (ngModelChange)="selectBeat($event)">
+        <option *ngFor="let b of beats" [ngValue]="b.id">{{ b.name }}</option>
+      </select>
+      <button class="btn btn-primary btn-sm" (click)="startNavigation()" [disabled]="(!nextOutlet || !currentPos) && !navActive || dayPlan?.status === 'not_started'">
+        <span class="material-icons">{{ navActive ? 'stop' : 'navigation' }}</span>
+        {{ navActive ? 'Stop' : 'Start' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-warning" *ngIf="geoError">
+    <span class="material-icons">info</span> {{ geoError }}
+  </div>
+
+  <div class="alert alert-warning" *ngIf="navError">
+    <span class="material-icons">info</span> {{ navError }}
+  </div>
+
+  <div class="map-body">
+    <div #mapEl class="map-box"></div>
+
+    <div class="route-info" aria-label="Route details">
+      <div class="route-row">
+        <span class="material-icons route-ico">my_location</span>
+        <div class="route-text">
+          <div class="route-label">Start</div>
+          <div class="route-value" *ngIf="currentPos; else startUnknown">
+            You ({{ currentPos.lat | number:'1.4-4' }}, {{ currentPos.lng | number:'1.4-4' }})
+          </div>
+          <ng-template #startUnknown>
+            <div class="route-value muted">Enable location</div>
+          </ng-template>
+        </div>
+      </div>
+
+    <div class="route-row">
+      <span class="material-icons route-ico">flag</span>
+      <div class="route-text">
+        <div class="route-label">Destination</div>
+        <ng-container *ngIf="getDestinationOptions().length > 0; else endUnknown">
+          <select
+            class="form-control destination-select"
+            [ngModel]="selectedDestinationOutletId ?? ''"
+            (ngModelChange)="setDestination($event)">
+            <option value="">Nearest planned (recommended)</option>
+            <option *ngFor="let o of getDestinationOptions()" [value]="o.id">
+              {{ o.name }} · {{ o.area }}
+            </option>
+          </select>
+          <div class="route-value muted" *ngIf="!nextOutlet">Select a destination</div>
+        </ng-container>
+        <ng-template #endUnknown><div class="route-value muted">No planned outlets</div></ng-template>
+      </div>
+    </div>
+
+      <div class="route-row" *ngIf="navActive">
+        <span class="material-icons route-ico">timeline</span>
+        <div class="route-text">
+          <div class="route-label">Route</div>
+          <div class="route-value" *ngIf="navInfo; else navLoading">
+            {{ (navInfo.distanceM/1000) | number:'1.1-1' }} km · ~{{ (navInfo.durationS/60) | number:'1.0-0' }} min
+          </div>
+          <ng-template #navLoading>
+            <div class="route-value muted">Calculating…</div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Filters -->
 <div class="card filters-bar">
@@ -31,6 +118,7 @@
       <div
         *ngFor="let outlet of filtered | outletsByBeat:beat.id"
         class="outlet-card"
+        [class.disabled]="dayPlan?.status === 'not_started'"
         (click)="visitOutlet(outlet)">
         <div class="outlet-header">
           <div class="outlet-name">{{ outlet.name }}</div>

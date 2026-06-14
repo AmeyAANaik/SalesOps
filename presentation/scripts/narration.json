@@ -1,0 +1,146 @@
+{
+  "voice": "Samantha",
+  "rate": 158,
+  "videos": [
+    {
+      "id": "video1",
+      "file": "video1-problem.html",
+      "totalMs": 57000,
+      "output": "video1-problem",
+      "scenes": [
+        {
+          "ms": 6000,
+          "text": "In FMCG distribution, the last mile is broken. Here is the real story."
+        },
+        {
+          "ms": 9500,
+          "text": "Problem one — Beat plans. Salesmen still receive their daily routes on paper or WhatsApp. No digital record, no accountability, and plans that arrive late, or not at all."
+        },
+        {
+          "ms": 9500,
+          "text": "Problem two — Order booking. Every order is a phone call. Items get lost, duplicated, mis-keyed. Wrong quantities, missed schemes — a twenty three percent error rate bleeding revenue daily."
+        },
+        {
+          "ms": 10000,
+          "text": "Problem three — Collections. Cash is tracked in physical notebooks and reconciled days later in Tally or Excel. The result: disputes, missing entries, and a three day cash flow lag."
+        },
+        {
+          "ms": 11000,
+          "text": "Problem four — Brand headquarters is flying blind. Reports take three to five days to arrive. By the time data reaches decision makers, the market has already moved. Strategy is built on stale information."
+        },
+        {
+          "ms": 11000,
+          "text": "The total cost? Twelve lakhs in revenue lost every month. A twenty three percent order error rate. Four day reporting delays. And thirty eight percent of collections end in disputes. There has to be a better way."
+        }
+      ]
+    },
+    {
+      "id": "video2",
+      "file": "video2-solution.html",
+      "totalMs": 58500,
+      "output": "video2-solution",
+      "scenes": [
+        {
+          "ms": 7000,
+          "text": "Introducing SalesOps — the intelligent FMCG field sales platform connecting salesmen, distributors, and brand headquarters in real time."
+        },
+        {
+          "ms": 9500,
+          "text": "Solution one — Digital beat plans, auto-assigned every morning. GPS-tagged check-ins create full accountability. Every outlet visit is logged, every gap is visible, in real time."
+        },
+        {
+          "ms": 10000,
+          "text": "Solution two — Digital order booking. Salesmen tap, not talk. Schemes auto-apply, prices are locked, and the distributor sees the order the instant it is confirmed. Error rate: near zero."
+        },
+        {
+          "ms": 10000,
+          "text": "Solution three — Collections go digital. Every payment is recorded and synced to the distributor dashboard in real time. Outstanding tracking, instant receipts, zero disputes."
+        },
+        {
+          "ms": 11000,
+          "text": "Solution four — Brand headquarters gets full three-sixty visibility. Beat coverage, orders, collections, outlet visits — all live, always on. No more waiting for Monday's report."
+        },
+        {
+          "ms": 11000,
+          "text": "The transformation: from paper beat plans to digital and auto-assigned. From phone orders to instant confirmation. From physical ledgers to live reconciliation. From chaos to clarity — SalesOps."
+        }
+      ]
+    },
+    {
+      "id": "video3",
+      "file": "video3-features.html",
+      "totalMs": 83000,
+      "output": "video3-features",
+      "scenes": [
+        {
+          "ms": 7000,
+          "text": "SalesOps — Intelligent Distribution Management for FMCG Field Sales. One platform, three roles, real-time data everywhere."
+        },
+        {
+          "ms": 10000,
+          "text": "The problem: salesmen have no system, distributors are flying blind, and admin has zero visibility. The result — twelve lakhs in revenue lost monthly, twenty three percent order errors, and four to five day reporting delays."
+        },
+        {
+          "ms": 10000,
+          "text": "The solution: one connected platform. SalesOps links the salesman, distributor, admin, and live analytics — all in real time, with full audit trails."
+        },
+        {
+          "ms": 11000,
+          "text": "For the salesman, every step of the field day is digital. Morning beat plan, outlet check-in with GPS, digital order booking with auto-applied schemes, collection recording, and an auto-generated end-of-day report."
+        },
+        {
+          "ms": 11000,
+          "text": "For the distributor, orders flow from approval to invoice to dispatch — fully digital. Outstanding collections are tracked by ageing buckets with automatic credit block alerts when dues cross sixty days."
+        },
+        {
+          "ms": 11000,
+          "text": "For admin, a complete command centre. SKU master, outlet master, territory management, scheme configuration, and approval workflows — with full audit trails and override controls."
+        },
+        {
+          "ms": 11000,
+          "text": "Analytics for every role: target versus achievement, outlet coverage, and SKU performance reports. Plus AI-powered insights for shelf visibility, demand signals, ordering recommendations, and coverage gap detection."
+        },
+        {
+          "ms": 12000,
+          "text": "The impact: forty percent fewer missed outlet visits, ten times faster order processing, eight hours saved per week on manual reporting — and zero WhatsApp messages for beat coordination. SalesOps — from field chaos to digital clarity."
+        }
+      ]
+    },
+    {
+      "id": "video4",
+      "file": "video4-comparison.html",
+      "totalMs": 74000,
+      "output": "video4-comparison",
+      "scenes": [
+        {
+          "ms": 7000,
+          "text": "A salesman's day — before and after SalesOps. Six pain points, transformed step by step."
+        },
+        {
+          "ms": 11000,
+          "text": "Step one — Morning beat plan. Before: the salesman wakes up to forty-seven unread messages in a distributor group, wrong addresses, and twenty minutes wasted finding the right information. After: the app opens, today's eight outlets are already pinned on a map. Start day in under thirty seconds."
+        },
+        {
+          "ms": 11000,
+          "text": "Step two — Reaching the outlet. Before: the salesman arrives with no idea about outstanding dues, credit limits, or order history, and must call the distributor for basic information. After: a GPS check-in instantly shows the full outlet profile — credit limit, outstanding balance, last order date, and an AI shelf recommendation."
+        },
+        {
+          "ms": 11000,
+          "text": "Step three — Booking the order. Before: a fifteen to twenty minute phone call per outlet, no scheme information, and the distributor must manually re-enter everything into Tally. After: three to five minutes on the app, schemes auto-apply, and the order lands in the distributor's inbox instantly."
+        },
+        {
+          "ms": 11000,
+          "text": "Step four — Collecting payments. Before: cash in pocket, noted in a diary, reconciled the next day — with disputes on thirty-eight percent of collections. After: enter amount, select cash, cheque, or UPI — a digital receipt is generated and synced to the distributor in real time."
+        },
+        {
+          "ms": 11000,
+          "text": "Step five — End of day report. Before: forty-five minutes typing a summary on WhatsApp at nine PM, with data buried in chat forever. After: two taps auto-compile the full day — outlets visited, orders placed, collections, and SKU gaps — sent automatically to the distributor."
+        },
+        {
+          "ms": 12000,
+          "text": "The transformation: twenty-five minutes saved on beat planning every morning. Four times faster order booking. Thirty-eight percent reduction in collection disputes. And one hour saved on end-of-day reporting. SalesOps — one app does it all."
+        }
+      ]
+    }
+  ]
+}
